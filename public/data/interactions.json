@@ -1,0 +1,723 @@
+{
+ "_readme": "Data-driven interaction registry. Edit freely; no code changes needed. Animation fields are lists of candidate clip names (logical names from the character's animMap / library, or raw clip names) - first one the character has wins, else idle. 'placeholder: true' entries use non-explicit stand-in clips until real animations are supplied.",
+ "intimateThreshold": 60,
+ "intimateMinMood": -25,
+ "social": [
+  {
+   "id": "talk",
+   "label": "Talk",
+   "icon": "💬",
+   "baseChance": 0.85,
+   "charm": [
+    3,
+    5
+   ],
+   "mood": 4,
+   "failCharm": 0,
+   "failMood": -4,
+   "cooldown": 8,
+   "minCharm": 0,
+   "anim": {
+    "A": [
+     "agree"
+    ],
+    "B": [
+     "agree",
+     "headshake"
+    ]
+   },
+   "success": [
+    "{n} chats with you for a while.",
+    "{n} laughs at your story."
+   ],
+   "fail": [
+    "{n} seems distracted."
+   ]
+  },
+  {
+   "id": "compliment",
+   "label": "Compliment",
+   "icon": "🌟",
+   "baseChance": 0.7,
+   "charm": [
+    5,
+    8
+   ],
+   "mood": 6,
+   "failCharm": -1,
+   "failMood": -6,
+   "cooldown": 20,
+   "minCharm": 0,
+   "anim": {
+    "A": [
+     "agree"
+    ],
+    "B": [
+     "agree"
+    ]
+   },
+   "success": [
+    "{n} blushes: \"Thank you!\"",
+    "{n} smiles brightly."
+   ],
+   "fail": [
+    "{n} rolls their eyes."
+   ]
+  },
+  {
+   "id": "joke",
+   "label": "Tell a joke",
+   "icon": "😄",
+   "baseChance": 0.6,
+   "charm": [
+    4,
+    8
+   ],
+   "mood": 8,
+   "failCharm": 0,
+   "failMood": -7,
+   "cooldown": 25,
+   "minCharm": 0,
+   "anim": {
+    "A": [
+     "agree"
+    ],
+    "B": [
+     "agree"
+    ]
+   },
+   "success": [
+    "{n} bursts out laughing."
+   ],
+   "fail": [
+    "{n} groans. Tough crowd."
+   ]
+  },
+  {
+   "id": "flirt",
+   "label": "Flirt",
+   "icon": "😉",
+   "baseChance": 0.5,
+   "charm": [
+    8,
+    12
+   ],
+   "mood": 5,
+   "failCharm": -3,
+   "failMood": -10,
+   "cooldown": 30,
+   "minCharm": 10,
+   "anim": {
+    "A": [
+     "agree"
+    ],
+    "B": [
+     "agree",
+     "headshake"
+    ]
+   },
+   "success": [
+    "{n} bites their lip and smiles.",
+    "{n} steps a little closer."
+   ],
+   "fail": [
+    "{n} laughs it off and looks away."
+   ]
+  },
+  {
+   "id": "gift",
+   "label": "Give gift",
+   "icon": "🎁",
+   "baseChance": 0.9,
+   "charm": [
+    10,
+    14
+   ],
+   "mood": 12,
+   "failCharm": -2,
+   "failMood": -8,
+   "cooldown": 45,
+   "minCharm": 0,
+   "cost": {
+    "gift": 1
+   },
+   "anim": {
+    "A": [
+     "agree"
+    ],
+    "B": [
+     "agree"
+    ]
+   },
+   "success": [
+    "{n} loves it!"
+   ],
+   "fail": [
+    "{n} politely declines the gift."
+   ]
+  }
+ ],
+ "intimate": [
+  {
+   "id": "hug",
+   "label": "Hug",
+   "icon": "🤗",
+   "placeholder": true,
+   "minCharm": 60,
+   "duration": 0,
+   "placeholderNote": "uses 'agree' nod clips until real hug animations are supplied",
+   "A": [
+    "agree"
+   ],
+   "B": [
+    "agree"
+   ],
+   "offset": {
+    "forward": 0.62,
+    "right": 0,
+    "yawDeg": 180
+   }
+  },
+  {
+   "id": "walk_together",
+   "label": "Walk together",
+   "icon": "🚶",
+   "placeholder": true,
+   "minCharm": 60,
+   "duration": 0,
+   "placeholderNote": "walk-in-place side by side",
+   "A": [
+    "walk"
+   ],
+   "B": [
+    "walk"
+   ],
+   "offset": {
+    "forward": 0,
+    "right": 0.75,
+    "yawDeg": 0
+   }
+  },
+  {
+   "id": "dance_together",
+   "label": "Dance together",
+   "icon": "💃",
+   "placeholder": true,
+   "minCharm": 65,
+   "duration": 0,
+   "placeholderNote": "face-to-face dance clips",
+   "A": [
+    "salsa",
+    "dance_samba"
+   ],
+   "B": [
+    "dance_samba"
+   ],
+   "offset": {
+    "forward": 1.1,
+    "right": 0,
+    "yawDeg": 180
+   },
+   "faceA": "smile",
+   "faceB": "smile"
+  },
+  {
+   "id": "dance_battle",
+   "label": "Dance-off",
+   "icon": "🔥",
+   "placeholder": true,
+   "minCharm": 70,
+   "duration": 0,
+   "placeholderNote": "side-by-side dance clips",
+   "A": [
+    "hiphop",
+    "dance_samba"
+   ],
+   "B": [
+    "dance_samba"
+   ],
+   "offset": {
+    "forward": 0.1,
+    "right": 1.2,
+    "yawDeg": 0
+   },
+   "faceA": "smirk",
+   "faceB": "smile"
+  },
+  {
+   "id": "lotus",
+   "label": "Lotus (standing)",
+   "icon": "💞",
+   "minCharm": 75,
+   "duration": 0,
+   "A": [
+    "lotus_female"
+   ],
+   "B": [
+    "lotus_male"
+   ],
+   "offset": {
+    "forward": -0.3,
+    "right": 0,
+    "yawDeg": 0,
+    "meet": true
+   },
+   "faceA": "sultry",
+   "faceB": "smirk",
+   "source": "MasterPuppet \"Unity Sex Animation: Romance Pack\", Standing_Lotus_Loop0 (A = role 1 clip, B = role 2 clip; roles are not tied to gender)"
+  },
+  {
+   "id": "lotus_swap",
+   "label": "Lotus (standing) – swapped roles",
+   "icon": "💞",
+   "minCharm": 75,
+   "duration": 0,
+   "A": [
+    "lotus_male"
+   ],
+   "B": [
+    "lotus_female"
+   ],
+   "offset": {
+    "forward": 0.3,
+    "right": 0,
+    "yawDeg": 0,
+    "meet": true
+   },
+   "faceA": "smirk",
+   "faceB": "sultry",
+   "source": "MasterPuppet \"Unity Sex Animation: Romance Pack\", Standing_Lotus_Loop0 (A = role 1 clip, B = role 2 clip; roles are not tied to gender), roles swapped"
+  },
+  {
+   "id": "crouch_lotus",
+   "label": "Lotus (crouching)",
+   "icon": "💞",
+   "minCharm": 80,
+   "duration": 0,
+   "A": [
+    "rp_crouch_lotus_r1"
+   ],
+   "B": [
+    "rp_crouch_lotus_r2"
+   ],
+   "offset": {
+    "forward": -0.3,
+    "right": 0,
+    "yawDeg": 0,
+    "meet": true
+   },
+   "faceA": "sultry",
+   "faceB": "smirk",
+   "source": "MasterPuppet \"Unity Sex Animation: Romance Pack\", Crouching_Lotus_Loop0 (A = role 1 clip, B = role 2 clip; roles are not tied to gender)"
+  },
+  {
+   "id": "crouch_lotus_swap",
+   "label": "Lotus (crouching) – swapped roles",
+   "icon": "💞",
+   "minCharm": 80,
+   "duration": 0,
+   "A": [
+    "rp_crouch_lotus_r2"
+   ],
+   "B": [
+    "rp_crouch_lotus_r1"
+   ],
+   "offset": {
+    "forward": 0.3,
+    "right": 0,
+    "yawDeg": 0,
+    "meet": true
+   },
+   "faceA": "smirk",
+   "faceB": "sultry",
+   "source": "MasterPuppet \"Unity Sex Animation: Romance Pack\", Crouching_Lotus_Loop0 (A = role 1 clip, B = role 2 clip; roles are not tied to gender), roles swapped"
+  },
+  {
+   "id": "crouch_lotus2",
+   "label": "Lotus (crouching, alt)",
+   "icon": "💞",
+   "minCharm": 80,
+   "duration": 0,
+   "A": [
+    "rp_crouch_lotus2_r1"
+   ],
+   "B": [
+    "rp_crouch_lotus2_r2"
+   ],
+   "offset": {
+    "forward": -0.3,
+    "right": 0,
+    "yawDeg": 0,
+    "meet": true
+   },
+   "faceA": "sultry",
+   "faceB": "smirk",
+   "source": "MasterPuppet \"Unity Sex Animation: Romance Pack\", Crouching_Lotus_Loop1 (A = role 1 clip, B = role 2 clip; roles are not tied to gender)"
+  },
+  {
+   "id": "crouch_lotus2_swap",
+   "label": "Lotus (crouching, alt) – swapped roles",
+   "icon": "💞",
+   "minCharm": 80,
+   "duration": 0,
+   "A": [
+    "rp_crouch_lotus2_r2"
+   ],
+   "B": [
+    "rp_crouch_lotus2_r1"
+   ],
+   "offset": {
+    "forward": 0.3,
+    "right": 0,
+    "yawDeg": 0,
+    "meet": true
+   },
+   "faceA": "smirk",
+   "faceB": "sultry",
+   "source": "MasterPuppet \"Unity Sex Animation: Romance Pack\", Crouching_Lotus_Loop1 (A = role 1 clip, B = role 2 clip; roles are not tied to gender), roles swapped"
+  },
+  {
+   "id": "rest_lotus",
+   "label": "Lotus (lying)",
+   "icon": "💞",
+   "minCharm": 80,
+   "duration": 0,
+   "A": [
+    "rp_rest_lotus_r1"
+   ],
+   "B": [
+    "rp_rest_lotus_r2"
+   ],
+   "offset": {
+    "forward": -0.3,
+    "right": 0,
+    "yawDeg": 0,
+    "meet": true
+   },
+   "faceA": "sultry",
+   "faceB": "smirk",
+   "source": "MasterPuppet \"Unity Sex Animation: Romance Pack\", Resting_Lotus_Loop0 (A = role 1 clip, B = role 2 clip; roles are not tied to gender)"
+  },
+  {
+   "id": "rest_lotus_swap",
+   "label": "Lotus (lying) – swapped roles",
+   "icon": "💞",
+   "minCharm": 80,
+   "duration": 0,
+   "A": [
+    "rp_rest_lotus_r2"
+   ],
+   "B": [
+    "rp_rest_lotus_r1"
+   ],
+   "offset": {
+    "forward": 0.3,
+    "right": 0,
+    "yawDeg": 0,
+    "meet": true
+   },
+   "faceA": "smirk",
+   "faceB": "sultry",
+   "source": "MasterPuppet \"Unity Sex Animation: Romance Pack\", Resting_Lotus_Loop0 (A = role 1 clip, B = role 2 clip; roles are not tied to gender), roles swapped"
+  },
+  {
+   "id": "crouch_spoon",
+   "label": "Spooning (crouching)",
+   "icon": "💕",
+   "minCharm": 75,
+   "duration": 0,
+   "A": [
+    "rp_crouch_spoon_r1"
+   ],
+   "B": [
+    "rp_crouch_spoon_r2"
+   ],
+   "offset": {
+    "forward": -0.3,
+    "right": 0,
+    "yawDeg": 0,
+    "meet": true
+   },
+   "faceA": "sultry",
+   "faceB": "smirk",
+   "source": "MasterPuppet \"Unity Sex Animation: Romance Pack\", Crouching_Spooning_Loop0 (A = role 1 clip, B = role 2 clip; roles are not tied to gender)"
+  },
+  {
+   "id": "crouch_spoon_swap",
+   "label": "Spooning (crouching) – swapped roles",
+   "icon": "💕",
+   "minCharm": 75,
+   "duration": 0,
+   "A": [
+    "rp_crouch_spoon_r2"
+   ],
+   "B": [
+    "rp_crouch_spoon_r1"
+   ],
+   "offset": {
+    "forward": 0.3,
+    "right": 0,
+    "yawDeg": 0,
+    "meet": true
+   },
+   "faceA": "smirk",
+   "faceB": "sultry",
+   "source": "MasterPuppet \"Unity Sex Animation: Romance Pack\", Crouching_Spooning_Loop0 (A = role 1 clip, B = role 2 clip; roles are not tied to gender), roles swapped"
+  },
+  {
+   "id": "rest_spoon",
+   "label": "Spooning (lying)",
+   "icon": "💕",
+   "minCharm": 70,
+   "duration": 0,
+   "A": [
+    "rp_rest_spoon_r1"
+   ],
+   "B": [
+    "rp_rest_spoon_r2"
+   ],
+   "offset": {
+    "forward": -0.3,
+    "right": 0,
+    "yawDeg": 0,
+    "meet": true
+   },
+   "faceA": "sultry",
+   "faceB": "smirk",
+   "source": "MasterPuppet \"Unity Sex Animation: Romance Pack\", Resting_Spooning_Loop0 (A = role 1 clip, B = role 2 clip; roles are not tied to gender)"
+  },
+  {
+   "id": "rest_spoon_swap",
+   "label": "Spooning (lying) – swapped roles",
+   "icon": "💕",
+   "minCharm": 70,
+   "duration": 0,
+   "A": [
+    "rp_rest_spoon_r2"
+   ],
+   "B": [
+    "rp_rest_spoon_r1"
+   ],
+   "offset": {
+    "forward": 0.3,
+    "right": 0,
+    "yawDeg": 0,
+    "meet": true
+   },
+   "faceA": "smirk",
+   "faceB": "sultry",
+   "source": "MasterPuppet \"Unity Sex Animation: Romance Pack\", Resting_Spooning_Loop0 (A = role 1 clip, B = role 2 clip; roles are not tied to gender), roles swapped"
+  },
+  {
+   "id": "rest_spoon2",
+   "label": "Spooning (lying, alt)",
+   "icon": "💕",
+   "minCharm": 70,
+   "duration": 0,
+   "A": [
+    "rp_rest_spoon2_r1"
+   ],
+   "B": [
+    "rp_rest_spoon2_r2"
+   ],
+   "offset": {
+    "forward": -0.3,
+    "right": 0,
+    "yawDeg": 0,
+    "meet": true
+   },
+   "faceA": "sultry",
+   "faceB": "smirk",
+   "source": "MasterPuppet \"Unity Sex Animation: Romance Pack\", Resting_Spooning_Loop1 (A = role 1 clip, B = role 2 clip; roles are not tied to gender)"
+  },
+  {
+   "id": "rest_spoon2_swap",
+   "label": "Spooning (lying, alt) – swapped roles",
+   "icon": "💕",
+   "minCharm": 70,
+   "duration": 0,
+   "A": [
+    "rp_rest_spoon2_r2"
+   ],
+   "B": [
+    "rp_rest_spoon2_r1"
+   ],
+   "offset": {
+    "forward": 0.3,
+    "right": 0,
+    "yawDeg": 0,
+    "meet": true
+   },
+   "faceA": "smirk",
+   "faceB": "sultry",
+   "source": "MasterPuppet \"Unity Sex Animation: Romance Pack\", Resting_Spooning_Loop1 (A = role 1 clip, B = role 2 clip; roles are not tied to gender), roles swapped"
+  },
+  {
+   "id": "cowgirl",
+   "label": "Cowgirl (lying)",
+   "icon": "🔥",
+   "minCharm": 85,
+   "duration": 0,
+   "A": [
+    "rp_cowgirl_r1"
+   ],
+   "B": [
+    "rp_cowgirl_r2"
+   ],
+   "offset": {
+    "forward": -0.3,
+    "right": 0,
+    "yawDeg": 0,
+    "meet": true
+   },
+   "faceA": "sultry",
+   "faceB": "smirk",
+   "source": "MasterPuppet \"Unity Sex Animation: Romance Pack\", Resting_Cowgirl_Loop0 (A = role 1 clip, B = role 2 clip; roles are not tied to gender)"
+  },
+  {
+   "id": "cowgirl_swap",
+   "label": "Cowgirl (lying) – swapped roles",
+   "icon": "🔥",
+   "minCharm": 85,
+   "duration": 0,
+   "A": [
+    "rp_cowgirl_r2"
+   ],
+   "B": [
+    "rp_cowgirl_r1"
+   ],
+   "offset": {
+    "forward": 0.3,
+    "right": 0,
+    "yawDeg": 0,
+    "meet": true
+   },
+   "faceA": "smirk",
+   "faceB": "sultry",
+   "source": "MasterPuppet \"Unity Sex Animation: Romance Pack\", Resting_Cowgirl_Loop0 (A = role 1 clip, B = role 2 clip; roles are not tied to gender), roles swapped"
+  },
+  {
+   "id": "sit_cowgirl",
+   "label": "Cowgirl (sitting)",
+   "icon": "🔥",
+   "minCharm": 85,
+   "duration": 0,
+   "A": [
+    "rp_sit_cowgirl_r1"
+   ],
+   "B": [
+    "rp_sit_cowgirl_r2"
+   ],
+   "offset": {
+    "forward": -0.3,
+    "right": 0,
+    "yawDeg": 0,
+    "meet": true
+   },
+   "faceA": "sultry",
+   "faceB": "smirk",
+   "source": "MasterPuppet \"Unity Sex Animation: Romance Pack\", Sitting_Cowgirl_Loop0 (A = role 1 clip, B = role 2 clip; roles are not tied to gender)",
+   "prop": {
+    "kind": "stool",
+    "sitter": "B"
+   }
+  },
+  {
+   "id": "sit_cowgirl_swap",
+   "label": "Cowgirl (sitting) – swapped roles",
+   "icon": "🔥",
+   "minCharm": 85,
+   "duration": 0,
+   "A": [
+    "rp_sit_cowgirl_r2"
+   ],
+   "B": [
+    "rp_sit_cowgirl_r1"
+   ],
+   "offset": {
+    "forward": 0.3,
+    "right": 0,
+    "yawDeg": 0,
+    "meet": true
+   },
+   "faceA": "smirk",
+   "faceB": "sultry",
+   "source": "MasterPuppet \"Unity Sex Animation: Romance Pack\", Sitting_Cowgirl_Loop0 (A = role 1 clip, B = role 2 clip; roles are not tied to gender), roles swapped",
+   "prop": {
+    "kind": "stool",
+    "sitter": "A"
+   }
+  },
+  {
+   "id": "rev_cowgirl",
+   "label": "Reverse cowgirl (lying)",
+   "icon": "🔥",
+   "minCharm": 85,
+   "duration": 0,
+   "A": [
+    "rp_rev_cowgirl_r1"
+   ],
+   "B": [
+    "rp_rev_cowgirl_r2"
+   ],
+   "offset": {
+    "forward": -0.3,
+    "right": 0,
+    "yawDeg": 0,
+    "meet": true
+   },
+   "faceA": "sultry",
+   "faceB": "smirk",
+   "source": "MasterPuppet \"Unity Sex Animation: Romance Pack\", Resting_ReverseCowgirl_Loop0 (A = role 1 clip, B = role 2 clip; roles are not tied to gender)"
+  },
+  {
+   "id": "rev_cowgirl_swap",
+   "label": "Reverse cowgirl (lying) – swapped roles",
+   "icon": "🔥",
+   "minCharm": 85,
+   "duration": 0,
+   "A": [
+    "rp_rev_cowgirl_r2"
+   ],
+   "B": [
+    "rp_rev_cowgirl_r1"
+   ],
+   "offset": {
+    "forward": 0.3,
+    "right": 0,
+    "yawDeg": 0,
+    "meet": true
+   },
+   "faceA": "smirk",
+   "faceB": "sultry",
+   "source": "MasterPuppet \"Unity Sex Animation: Romance Pack\", Resting_ReverseCowgirl_Loop0 (A = role 1 clip, B = role 2 clip; roles are not tied to gender), roles swapped"
+  }
+ ],
+ "moods": [
+  {
+   "min": 60,
+   "label": "Delighted",
+   "icon": "😍"
+  },
+  {
+   "min": 25,
+   "label": "Happy",
+   "icon": "🙂"
+  },
+  {
+   "min": -25,
+   "label": "Neutral",
+   "icon": "😐"
+  },
+  {
+   "min": -60,
+   "label": "Annoyed",
+   "icon": "😒"
+  },
+  {
+   "min": -101,
+   "label": "Upset",
+   "icon": "😠"
+  }
+ ]
+}

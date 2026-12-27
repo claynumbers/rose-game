@@ -1,0 +1,1622 @@
+{
+  "_readme": "One entry per character. See README.md 'Add a character'. Copy files into public/characters/<id>/ and add an entry here - no code changes.",
+  "defaultPlayer": "rose",
+  "characters": [
+    {
+      "id": "rose",
+      "name": "Rose",
+      "playable": true,
+      "adult": true,
+      "blurb": "Motion's custom character: full skin shading, expressions, live jiggle + hair springs, 5 dance emotes.",
+      "model": "/characters/rose/model.glb",
+      "facing": "+X",
+      "scale": 1,
+      "materials": {
+        "preset": "rose",
+        "poresTexture": "/characters/rose/pores_n.png"
+      },
+      "extraAnimations": [
+        "/characters/rose/dances.glb"
+      ],
+      "skipTracks": "^(J_|H_|EyeBall)",
+      "animMap": {},
+      "retarget": {
+        "fromLibrary": true,
+        "armAbductDeg": 5,
+        "boneMap": {
+          "hips": "Hip",
+          "spine": "Waist",
+          "spine1": "Spine01",
+          "spine2": "Spine02",
+          "neck": "NeckTwist01",
+          "head": "Head",
+          "L.shoulder": "L_Clavicle",
+          "L.arm": "L_Upperarm",
+          "L.forearm": "L_Forearm",
+          "L.hand": "L_Hand",
+          "R.shoulder": "R_Clavicle",
+          "R.arm": "R_Upperarm",
+          "R.forearm": "R_Forearm",
+          "R.hand": "R_Hand",
+          "L.upleg": "L_Thigh",
+          "L.leg": "L_Calf",
+          "L.foot": "L_Foot",
+          "L.toe": "L_ToeBase",
+          "R.upleg": "R_Thigh",
+          "R.leg": "R_Calf",
+          "R.foot": "R_Foot",
+          "R.toe": "R_ToeBase"
+        }
+      },
+      "emotes": [
+        {
+          "label": "Blended routine",
+          "clip": "blended",
+          "face": "smirk"
+        },
+        {
+          "label": "Belly dance",
+          "clip": "belly",
+          "face": "sultry"
+        },
+        {
+          "label": "Samba",
+          "clip": "samba",
+          "face": "smile"
+        },
+        {
+          "label": "Hip hop",
+          "clip": "hiphop",
+          "face": "smirk"
+        },
+        {
+          "label": "Salsa",
+          "clip": "salsa",
+          "face": "smile"
+        },
+        {
+          "label": "Original dance",
+          "clip": "ArmatureAction",
+          "face": "sultry"
+        }
+      ],
+      "face": true,
+      "springs": {
+        "strength": 1,
+        "hairStrength": 1,
+        "colliders": [
+          {
+            "bone": "Head",
+            "offset": [
+              -0.02,
+              0.06,
+              0
+            ],
+            "radius": 0.12
+          },
+          {
+            "bone": "Spine02",
+            "offset": [
+              -0.04,
+              0.05,
+              0
+            ],
+            "radius": 0.17
+          },
+          {
+            "bone": "Spine01",
+            "offset": [
+              -0.04,
+              0,
+              0
+            ],
+            "radius": 0.16
+          },
+          {
+            "bone": "Pelvis",
+            "offset": [
+              -0.06,
+              -0.02,
+              0
+            ],
+            "radius": 0.19
+          }
+        ],
+        "groups": [
+          {
+            "kind": "jiggle",
+            "label": "breasts",
+            "bones": [
+              "J_BreastL",
+              "J_BreastR"
+            ],
+            "params": {
+              "freq": 2.25,
+              "zeta": 0.11,
+              "maxDeg": 26,
+              "stretch": 0.05,
+              "gain": 1.3,
+              "gravity": 1,
+              "length": 0.138
+            }
+          },
+          {
+            "kind": "jiggle",
+            "label": "glutes",
+            "bones": [
+              "J_GluteL",
+              "J_GluteR"
+            ],
+            "params": {
+              "freq": 2.6,
+              "zeta": 0.16,
+              "maxDeg": 20,
+              "stretch": 0.04,
+              "gain": 1.2,
+              "gravity": 1,
+              "length": 0.112
+            }
+          },
+          {
+            "kind": "hair",
+            "label": "hair root",
+            "bones": [
+              "H_0_0",
+              "H_1_0",
+              "H_2_0"
+            ],
+            "params": {
+              "freq": 1.6,
+              "zeta": 0.45,
+              "maxDeg": 10,
+              "stretch": 0,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.26
+            }
+          },
+          {
+            "kind": "hair",
+            "label": "hair mid",
+            "bones": [
+              "H_0_1",
+              "H_1_1",
+              "H_2_1"
+            ],
+            "params": {
+              "freq": 1.3,
+              "zeta": 0.4,
+              "maxDeg": 14,
+              "stretch": 0,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.26
+            }
+          },
+          {
+            "kind": "hair",
+            "label": "hair tip",
+            "bones": [
+              "H_0_2",
+              "H_1_2",
+              "H_2_2"
+            ],
+            "params": {
+              "freq": 1.1,
+              "zeta": 0.35,
+              "maxDeg": 18,
+              "stretch": 0,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.26
+            }
+          }
+        ]
+      },
+      "npc": {
+        "home": [
+          -6,
+          -4
+        ],
+        "radius": 6,
+        "baseMood": 15,
+        "personality": {
+          "blurb": "Confident and playful. Loves compliments.",
+          "bias": {
+            "compliment": 0.12,
+            "flirt": 0.05,
+            "gift": 0
+          }
+        }
+      },
+      "gender": "female"
+    },
+    {
+      "id": "michelle",
+      "name": "Michelle",
+      "playable": true,
+      "adult": true,
+      "blurb": "Stand-in (three.js example model). Locomotion is retargeted from the shared animation library.",
+      "model": "/models/Michelle.glb",
+      "facing": "+Z",
+      "height": 1.7,
+      "animMap": {},
+      "retarget": {
+        "fromLibrary": true
+      },
+      "npc": {
+        "home": [
+          7,
+          3
+        ],
+        "radius": 7,
+        "baseMood": 5,
+        "personality": {
+          "blurb": "Warm and chatty. Likes small talk and gifts.",
+          "bias": {
+            "talk": 0.1,
+            "gift": 0.08,
+            "flirt": -0.05
+          }
+        }
+      },
+      "gender": "female"
+    },
+    {
+      "id": "alex",
+      "name": "Alex",
+      "playable": true,
+      "adult": true,
+      "blurb": "Stand-in (three.js Xbot). Native idle/walk/run plus a few reaction clips.",
+      "model": "/models/Xbot.glb",
+      "facing": "+Z",
+      "height": 1.75,
+      "animMap": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "agree": "agree",
+        "headshake": "headShake",
+        "sad_pose": "sad_pose",
+        "sneak": "sneak_pose"
+      },
+      "retarget": {
+        "fromLibrary": true
+      },
+      "emotes": [
+        {
+          "label": "Agree",
+          "clip": "agree"
+        },
+        {
+          "label": "Shake head",
+          "clip": "headshake"
+        },
+        {
+          "label": "Sad",
+          "clip": "sad_pose"
+        },
+        {
+          "label": "Sneak",
+          "clip": "sneak"
+        },
+        {
+          "label": "Samba (retargeted)",
+          "clip": "dance_samba"
+        }
+      ],
+      "npc": {
+        "home": [
+          3,
+          -9
+        ],
+        "radius": 6,
+        "baseMood": 0,
+        "personality": {
+          "blurb": "Laid-back. Hard to impress, but a good joke helps.",
+          "bias": {
+            "joke": 0.15,
+            "flirt": -0.1,
+            "compliment": -0.03
+          }
+        }
+      },
+      "gender": "male"
+    },
+    {
+      "id": "marcus",
+      "name": "Marcus",
+      "playable": true,
+      "adult": true,
+      "blurb": "Stand-in (three.js Soldier). Native idle/walk/run.",
+      "model": "/models/Soldier.glb",
+      "facing": "-Z",
+      "height": 1.8,
+      "animMap": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "run": "Run"
+      },
+      "retarget": {
+        "fromLibrary": true
+      },
+      "emotes": [
+        {
+          "label": "Samba (retargeted)",
+          "clip": "dance_samba"
+        }
+      ],
+      "npc": {
+        "home": [
+          -11,
+          6
+        ],
+        "radius": 5,
+        "baseMood": 0,
+        "personality": {
+          "blurb": "Reserved and proud. Respects confidence.",
+          "bias": {
+            "flirt": 0.1,
+            "talk": -0.05,
+            "gift": 0.05
+          }
+        }
+      },
+      "gender": "male"
+    },
+    {
+      "id": "jade",
+      "name": "Jade",
+      "playable": true,
+      "adult": true,
+      "blurb": "Stand-in: the Xbot model with a colour tint, to show that one model file can back several characters.",
+      "model": "/models/Xbot.glb",
+      "facing": "+Z",
+      "height": 1.68,
+      "tint": "#2fb59a",
+      "animMap": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "agree": "agree",
+        "headshake": "headShake",
+        "sad_pose": "sad_pose",
+        "sneak": "sneak_pose"
+      },
+      "retarget": {
+        "fromLibrary": true
+      },
+      "npc": {
+        "home": [
+          12,
+          -3
+        ],
+        "radius": 6,
+        "baseMood": 10,
+        "personality": {
+          "blurb": "Sporty and cheerful. Loves the beach.",
+          "bias": {
+            "gift": 0.1,
+            "talk": 0.05,
+            "compliment": 0.05
+          }
+        }
+      },
+      "gender": "female"
+    },
+    {
+      "id": "nia",
+      "name": "Nia",
+      "playable": true,
+      "adult": true,
+      "blurb": "Motion's Character A: long black curls, rust ribbed mini dress, gold heels. Expressions, jiggle + hair springs, 5 dance emotes.",
+      "model": "/characters/nia/model.glb",
+      "facing": "+X",
+      "scale": 1,
+      "materials": {
+        "preset": "rose",
+        "poresTexture": "/characters/rose/pores_n.png",
+        "suit": {
+          "name": "Dress",
+          "roughness": 0.62,
+          "metalness": 0,
+          "sheen": 0.45,
+          "sheenRoughness": 0.5,
+          "sheenColor": [
+            0.95,
+            0.6,
+            0.42
+          ],
+          "envMapIntensity": 0.8,
+          "color": [
+            0.7,
+            0.37,
+            0.23
+          ]
+        }
+      },
+      "extraAnimations": [
+        "/characters/nia/dances.glb"
+      ],
+      "skipTracks": "^(J_|H_|EyeBall)",
+      "animMap": {},
+      "retarget": {
+        "fromLibrary": true,
+        "armAbductDeg": 5,
+        "boneMap": {
+          "hips": "Hip",
+          "spine": "Waist",
+          "spine1": "Spine01",
+          "spine2": "Spine02",
+          "neck": "NeckTwist01",
+          "head": "Head",
+          "L.shoulder": "L_Clavicle",
+          "L.arm": "L_Upperarm",
+          "L.forearm": "L_Forearm",
+          "L.hand": "L_Hand",
+          "R.shoulder": "R_Clavicle",
+          "R.arm": "R_Upperarm",
+          "R.forearm": "R_Forearm",
+          "R.hand": "R_Hand",
+          "L.upleg": "L_Thigh",
+          "L.leg": "L_Calf",
+          "L.foot": "L_Foot",
+          "L.toe": "L_ToeBase",
+          "R.upleg": "R_Thigh",
+          "R.leg": "R_Calf",
+          "R.foot": "R_Foot",
+          "R.toe": "R_ToeBase"
+        }
+      },
+      "emotes": [
+        {
+          "label": "Blended routine",
+          "clip": "blended",
+          "face": "smirk"
+        },
+        {
+          "label": "Belly dance",
+          "clip": "belly",
+          "face": "sultry"
+        },
+        {
+          "label": "Samba",
+          "clip": "samba",
+          "face": "smile"
+        },
+        {
+          "label": "Hip hop",
+          "clip": "hiphop",
+          "face": "smirk"
+        },
+        {
+          "label": "Salsa",
+          "clip": "salsa",
+          "face": "smile"
+        }
+      ],
+      "face": true,
+      "springs": {
+        "strength": 1,
+        "hairStrength": 1,
+        "colliders": [
+          {
+            "bone": "Head",
+            "offset": [
+              -0.02,
+              0.06,
+              0
+            ],
+            "radius": 0.12
+          },
+          {
+            "bone": "Spine02",
+            "offset": [
+              -0.04,
+              0.05,
+              0
+            ],
+            "radius": 0.17
+          },
+          {
+            "bone": "Spine01",
+            "offset": [
+              -0.04,
+              0,
+              0
+            ],
+            "radius": 0.16
+          },
+          {
+            "bone": "Pelvis",
+            "offset": [
+              -0.06,
+              -0.02,
+              0
+            ],
+            "radius": 0.19
+          }
+        ],
+        "groups": [
+          {
+            "kind": "jiggle",
+            "label": "breasts",
+            "bones": [
+              "J_BreastL",
+              "J_BreastR"
+            ],
+            "params": {
+              "freq": 2.25,
+              "zeta": 0.11,
+              "maxDeg": 26,
+              "stretch": 0.05,
+              "gain": 1.3,
+              "gravity": 1,
+              "length": 0.138
+            }
+          },
+          {
+            "kind": "jiggle",
+            "label": "glutes",
+            "bones": [
+              "J_GluteL",
+              "J_GluteR"
+            ],
+            "params": {
+              "freq": 2.6,
+              "zeta": 0.16,
+              "maxDeg": 20,
+              "stretch": 0.04,
+              "gain": 1.2,
+              "gravity": 1,
+              "length": 0.112
+            }
+          },
+          {
+            "kind": "hair",
+            "label": "hair root",
+            "bones": [
+              "H_0_0",
+              "H_1_0",
+              "H_2_0"
+            ],
+            "params": {
+              "freq": 1.6,
+              "zeta": 0.45,
+              "maxDeg": 10,
+              "stretch": 0,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.26
+            }
+          },
+          {
+            "kind": "hair",
+            "label": "hair mid",
+            "bones": [
+              "H_0_1",
+              "H_1_1",
+              "H_2_1"
+            ],
+            "params": {
+              "freq": 1.3,
+              "zeta": 0.4,
+              "maxDeg": 14,
+              "stretch": 0,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.26
+            }
+          },
+          {
+            "kind": "hair",
+            "label": "hair tip",
+            "bones": [
+              "H_0_2",
+              "H_1_2",
+              "H_2_2"
+            ],
+            "params": {
+              "freq": 1.1,
+              "zeta": 0.35,
+              "maxDeg": 18,
+              "stretch": 0,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.26
+            }
+          }
+        ]
+      },
+      "npc": {
+        "home": [
+          7,
+          -8
+        ],
+        "radius": 6,
+        "baseMood": 20,
+        "personality": {
+          "blurb": "Warm, quick-witted and a little teasing. Laughs easily.",
+          "bias": {
+            "joke": 0.12,
+            "flirt": 0.06,
+            "compliment": 0.04
+          }
+        }
+      },
+      "gender": "female",
+      "faceExt": {
+        "up": 10,
+        "down": 12,
+        "side": 14,
+        "lidFollow": 0.35
+      },
+      "_notes": "Copied from motion-studio/projects/chars-02/out/char-a (originals untouched). Known issue: faint seam under the chin from low camera angles.",
+      "skipClips": "^ArmatureAction$"
+    },
+    {
+      "id": "bianca",
+      "name": "Bianca",
+      "playable": true,
+      "adult": true,
+      "blurb": "Motion's Character B: long wavy blonde hair, teal bikini, gold jewellery. Expressions, jiggle + hair springs, 5 dance emotes.",
+      "model": "/characters/bianca/model.glb",
+      "facing": "+X",
+      "scale": 1,
+      "materials": {
+        "preset": "rose",
+        "poresTexture": "/characters/rose/pores_n.png",
+        "suit": {
+          "name": "Bikini",
+          "roughness": 0.5,
+          "metalness": 0,
+          "sheen": 0.3,
+          "sheenRoughness": 0.5,
+          "envMapIntensity": 0.9
+        },
+        "trueColor": true
+      },
+      "extraAnimations": [
+        "/characters/bianca/dances.glb"
+      ],
+      "skipTracks": "^(J_|H_|EyeBall)",
+      "animMap": {},
+      "retarget": {
+        "fromLibrary": true,
+        "armAbductDeg": 5,
+        "boneMap": {
+          "hips": "Hip",
+          "spine": "Waist",
+          "spine1": "Spine01",
+          "spine2": "Spine02",
+          "neck": "NeckTwist01",
+          "head": "Head",
+          "L.shoulder": "L_Clavicle",
+          "L.arm": "L_Upperarm",
+          "L.forearm": "L_Forearm",
+          "L.hand": "L_Hand",
+          "R.shoulder": "R_Clavicle",
+          "R.arm": "R_Upperarm",
+          "R.forearm": "R_Forearm",
+          "R.hand": "R_Hand",
+          "L.upleg": "L_Thigh",
+          "L.leg": "L_Calf",
+          "L.foot": "L_Foot",
+          "L.toe": "L_ToeBase",
+          "R.upleg": "R_Thigh",
+          "R.leg": "R_Calf",
+          "R.foot": "R_Foot",
+          "R.toe": "R_ToeBase"
+        }
+      },
+      "emotes": [
+        {
+          "label": "Blended routine",
+          "clip": "blended",
+          "face": "smirk"
+        },
+        {
+          "label": "Belly dance",
+          "clip": "belly",
+          "face": "sultry"
+        },
+        {
+          "label": "Samba",
+          "clip": "samba",
+          "face": "smile"
+        },
+        {
+          "label": "Hip hop",
+          "clip": "hiphop",
+          "face": "smirk"
+        },
+        {
+          "label": "Salsa",
+          "clip": "salsa",
+          "face": "smile"
+        }
+      ],
+      "face": true,
+      "springs": {
+        "strength": 1,
+        "hairStrength": 1,
+        "colliders": [
+          {
+            "bone": "Head",
+            "offset": [
+              -0.02,
+              0.06,
+              0
+            ],
+            "radius": 0.12
+          },
+          {
+            "bone": "Spine02",
+            "offset": [
+              -0.04,
+              0.05,
+              0
+            ],
+            "radius": 0.17
+          },
+          {
+            "bone": "Spine01",
+            "offset": [
+              -0.04,
+              0,
+              0
+            ],
+            "radius": 0.16
+          },
+          {
+            "bone": "Pelvis",
+            "offset": [
+              -0.06,
+              -0.02,
+              0
+            ],
+            "radius": 0.19
+          }
+        ],
+        "groups": [
+          {
+            "kind": "jiggle",
+            "label": "breasts",
+            "bones": [
+              "J_BreastL",
+              "J_BreastR"
+            ],
+            "params": {
+              "freq": 2.25,
+              "zeta": 0.11,
+              "maxDeg": 26,
+              "stretch": 0.05,
+              "gain": 1.3,
+              "gravity": 1,
+              "length": 0.138
+            }
+          },
+          {
+            "kind": "jiggle",
+            "label": "glutes",
+            "bones": [
+              "J_GluteL",
+              "J_GluteR"
+            ],
+            "params": {
+              "freq": 2.6,
+              "zeta": 0.16,
+              "maxDeg": 20,
+              "stretch": 0.04,
+              "gain": 1.2,
+              "gravity": 1,
+              "length": 0.112
+            }
+          },
+          {
+            "kind": "hair",
+            "label": "hair root",
+            "bones": [
+              "H_0_0",
+              "H_1_0",
+              "H_2_0"
+            ],
+            "params": {
+              "freq": 1.6,
+              "zeta": 0.45,
+              "maxDeg": 10,
+              "stretch": 0,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.26
+            }
+          },
+          {
+            "kind": "hair",
+            "label": "hair mid",
+            "bones": [
+              "H_0_1",
+              "H_1_1",
+              "H_2_1"
+            ],
+            "params": {
+              "freq": 1.3,
+              "zeta": 0.4,
+              "maxDeg": 14,
+              "stretch": 0,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.26
+            }
+          },
+          {
+            "kind": "hair",
+            "label": "hair tip",
+            "bones": [
+              "H_0_2",
+              "H_1_2",
+              "H_2_2"
+            ],
+            "params": {
+              "freq": 1.1,
+              "zeta": 0.35,
+              "maxDeg": 18,
+              "stretch": 0,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.26
+            }
+          }
+        ]
+      },
+      "npc": {
+        "home": [
+          -3,
+          -13
+        ],
+        "radius": 6,
+        "baseMood": 20,
+        "personality": {
+          "blurb": "Playful and confident. Loves the beach and a good laugh.",
+          "bias": {
+            "joke": 0.1,
+            "flirt": 0.08,
+            "compliment": 0.04
+          }
+        }
+      },
+      "gender": "female",
+      "faceExt": {
+        "up": 10,
+        "down": 12,
+        "side": 14,
+        "lidFollow": 0.35
+      },
+      "_notes": "Copied from motion-studio/projects/chars-02/out (originals untouched). Placeholder name; rename freely.",
+      "skipClips": "^ArmatureAction$"
+    },
+    {
+      "id": "chloe",
+      "name": "Chloe",
+      "playable": true,
+      "adult": true,
+      "blurb": "Motion's Character C: honey-blonde waves, gold hoops (part of the model), black halter top, pale pink mini skirt. Expressions, jiggle + hair springs, 5 dance emotes.",
+      "model": "/characters/chloe/model.glb",
+      "facing": "+X",
+      "scale": 1,
+      "materials": {
+        "preset": "rose",
+        "poresTexture": "/characters/rose/pores_n.png",
+        "suit": {
+          "name": "Dress",
+          "roughness": 0.6,
+          "metalness": 0,
+          "sheen": 0.4,
+          "sheenRoughness": 0.5,
+          "envMapIntensity": 0.8
+        },
+        "trueColor": true
+      },
+      "extraAnimations": [
+        "/characters/chloe/dances.glb"
+      ],
+      "skipTracks": "^(J_|H_|EyeBall)",
+      "animMap": {},
+      "retarget": {
+        "fromLibrary": true,
+        "armAbductDeg": 5,
+        "boneMap": {
+          "hips": "Hip",
+          "spine": "Waist",
+          "spine1": "Spine01",
+          "spine2": "Spine02",
+          "neck": "NeckTwist01",
+          "head": "Head",
+          "L.shoulder": "L_Clavicle",
+          "L.arm": "L_Upperarm",
+          "L.forearm": "L_Forearm",
+          "L.hand": "L_Hand",
+          "R.shoulder": "R_Clavicle",
+          "R.arm": "R_Upperarm",
+          "R.forearm": "R_Forearm",
+          "R.hand": "R_Hand",
+          "L.upleg": "L_Thigh",
+          "L.leg": "L_Calf",
+          "L.foot": "L_Foot",
+          "L.toe": "L_ToeBase",
+          "R.upleg": "R_Thigh",
+          "R.leg": "R_Calf",
+          "R.foot": "R_Foot",
+          "R.toe": "R_ToeBase"
+        }
+      },
+      "emotes": [
+        {
+          "label": "Blended routine",
+          "clip": "blended",
+          "face": "smirk"
+        },
+        {
+          "label": "Belly dance",
+          "clip": "belly",
+          "face": "sultry"
+        },
+        {
+          "label": "Samba",
+          "clip": "samba",
+          "face": "smile"
+        },
+        {
+          "label": "Hip hop",
+          "clip": "hiphop",
+          "face": "smirk"
+        },
+        {
+          "label": "Salsa",
+          "clip": "salsa",
+          "face": "smile"
+        }
+      ],
+      "face": true,
+      "springs": {
+        "strength": 1,
+        "hairStrength": 1,
+        "colliders": [
+          {
+            "bone": "Head",
+            "offset": [
+              -0.02,
+              0.06,
+              0
+            ],
+            "radius": 0.12
+          },
+          {
+            "bone": "Spine02",
+            "offset": [
+              -0.04,
+              0.05,
+              0
+            ],
+            "radius": 0.17
+          },
+          {
+            "bone": "Spine01",
+            "offset": [
+              -0.04,
+              0,
+              0
+            ],
+            "radius": 0.16
+          },
+          {
+            "bone": "Pelvis",
+            "offset": [
+              -0.06,
+              -0.02,
+              0
+            ],
+            "radius": 0.19
+          }
+        ],
+        "groups": [
+          {
+            "kind": "jiggle",
+            "label": "breasts",
+            "bones": [
+              "J_BreastL",
+              "J_BreastR"
+            ],
+            "params": {
+              "freq": 2.25,
+              "zeta": 0.11,
+              "maxDeg": 26,
+              "stretch": 0.05,
+              "gain": 1.3,
+              "gravity": 1,
+              "length": 0.138
+            }
+          },
+          {
+            "kind": "jiggle",
+            "label": "glutes",
+            "bones": [
+              "J_GluteL",
+              "J_GluteR"
+            ],
+            "params": {
+              "freq": 2.6,
+              "zeta": 0.16,
+              "maxDeg": 20,
+              "stretch": 0.04,
+              "gain": 1.2,
+              "gravity": 1,
+              "length": 0.112
+            }
+          },
+          {
+            "kind": "hair",
+            "label": "hair root",
+            "bones": [
+              "H_0_0",
+              "H_1_0",
+              "H_2_0"
+            ],
+            "params": {
+              "freq": 1.6,
+              "zeta": 0.45,
+              "maxDeg": 10,
+              "stretch": 0,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.26
+            }
+          },
+          {
+            "kind": "hair",
+            "label": "hair mid",
+            "bones": [
+              "H_0_1",
+              "H_1_1",
+              "H_2_1"
+            ],
+            "params": {
+              "freq": 1.3,
+              "zeta": 0.4,
+              "maxDeg": 14,
+              "stretch": 0,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.26
+            }
+          },
+          {
+            "kind": "hair",
+            "label": "hair tip",
+            "bones": [
+              "H_0_2",
+              "H_1_2",
+              "H_2_2"
+            ],
+            "params": {
+              "freq": 1.1,
+              "zeta": 0.35,
+              "maxDeg": 18,
+              "stretch": 0,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.26
+            }
+          }
+        ]
+      },
+      "npc": {
+        "home": [
+          -13,
+          -6
+        ],
+        "radius": 6,
+        "baseMood": 20,
+        "personality": {
+          "blurb": "Bubbly and curious, always asking questions.",
+          "bias": {
+            "joke": 0.08,
+            "flirt": 0.04,
+            "compliment": 0.1
+          }
+        }
+      },
+      "gender": "female",
+      "faceExt": {
+        "up": 10,
+        "down": 12,
+        "side": 14,
+        "lidFollow": 0.35
+      },
+      "_notes": "Copied from motion-studio/projects/chars-02/out (originals untouched). Placeholder name; rename freely.",
+      "skipClips": "^ArmatureAction$"
+    },
+    {
+      "id": "elena",
+      "name": "Elena",
+      "playable": true,
+      "adult": true,
+      "blurb": "Motion's Character E: very long platinum blonde hair, gold bikini top, gold wrap mini skirt. Expressions, jiggle + hair springs, 5 dance emotes.",
+      "model": "/characters/elena/model.glb",
+      "facing": "+X",
+      "scale": 1,
+      "materials": {
+        "preset": "rose",
+        "poresTexture": "/characters/rose/pores_n.png",
+        "suit": {
+          "name": "Gold",
+          "roughness": 0.35,
+          "metalness": 0.35,
+          "sheen": 0.1,
+          "sheenRoughness": 0.4,
+          "envMapIntensity": 1.0
+        },
+        "trueColor": true
+      },
+      "extraAnimations": [
+        "/characters/elena/dances.glb"
+      ],
+      "skipTracks": "^(J_|H_|EyeBall)",
+      "animMap": {},
+      "retarget": {
+        "fromLibrary": true,
+        "armAbductDeg": 5,
+        "boneMap": {
+          "hips": "Hip",
+          "spine": "Waist",
+          "spine1": "Spine01",
+          "spine2": "Spine02",
+          "neck": "NeckTwist01",
+          "head": "Head",
+          "L.shoulder": "L_Clavicle",
+          "L.arm": "L_Upperarm",
+          "L.forearm": "L_Forearm",
+          "L.hand": "L_Hand",
+          "R.shoulder": "R_Clavicle",
+          "R.arm": "R_Upperarm",
+          "R.forearm": "R_Forearm",
+          "R.hand": "R_Hand",
+          "L.upleg": "L_Thigh",
+          "L.leg": "L_Calf",
+          "L.foot": "L_Foot",
+          "L.toe": "L_ToeBase",
+          "R.upleg": "R_Thigh",
+          "R.leg": "R_Calf",
+          "R.foot": "R_Foot",
+          "R.toe": "R_ToeBase"
+        }
+      },
+      "emotes": [
+        {
+          "label": "Blended routine",
+          "clip": "blended",
+          "face": "smirk"
+        },
+        {
+          "label": "Belly dance",
+          "clip": "belly",
+          "face": "sultry"
+        },
+        {
+          "label": "Samba",
+          "clip": "samba",
+          "face": "smile"
+        },
+        {
+          "label": "Hip hop",
+          "clip": "hiphop",
+          "face": "smirk"
+        },
+        {
+          "label": "Salsa",
+          "clip": "salsa",
+          "face": "smile"
+        }
+      ],
+      "face": true,
+      "springs": {
+        "strength": 1,
+        "hairStrength": 1,
+        "colliders": [
+          {
+            "bone": "Head",
+            "offset": [
+              -0.02,
+              0.06,
+              0
+            ],
+            "radius": 0.12
+          },
+          {
+            "bone": "Spine02",
+            "offset": [
+              -0.04,
+              0.05,
+              0
+            ],
+            "radius": 0.17
+          },
+          {
+            "bone": "Spine01",
+            "offset": [
+              -0.04,
+              0,
+              0
+            ],
+            "radius": 0.16
+          },
+          {
+            "bone": "Pelvis",
+            "offset": [
+              -0.06,
+              -0.02,
+              0
+            ],
+            "radius": 0.19
+          }
+        ],
+        "groups": [
+          {
+            "kind": "jiggle",
+            "label": "breasts",
+            "bones": [
+              "J_BreastL",
+              "J_BreastR"
+            ],
+            "params": {
+              "freq": 2.25,
+              "zeta": 0.11,
+              "maxDeg": 26,
+              "stretch": 0.05,
+              "gain": 1.3,
+              "gravity": 1,
+              "length": 0.138
+            }
+          },
+          {
+            "kind": "jiggle",
+            "label": "glutes",
+            "bones": [
+              "J_GluteL",
+              "J_GluteR"
+            ],
+            "params": {
+              "freq": 2.6,
+              "zeta": 0.16,
+              "maxDeg": 20,
+              "stretch": 0.04,
+              "gain": 1.2,
+              "gravity": 1,
+              "length": 0.112
+            }
+          },
+          {
+            "kind": "hair",
+            "label": "hair root",
+            "bones": [
+              "H_0_0",
+              "H_1_0",
+              "H_2_0"
+            ],
+            "params": {
+              "freq": 1.6,
+              "zeta": 0.45,
+              "maxDeg": 10,
+              "stretch": 0,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.26
+            }
+          },
+          {
+            "kind": "hair",
+            "label": "hair mid",
+            "bones": [
+              "H_0_1",
+              "H_1_1",
+              "H_2_1"
+            ],
+            "params": {
+              "freq": 1.3,
+              "zeta": 0.4,
+              "maxDeg": 14,
+              "stretch": 0,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.26
+            }
+          },
+          {
+            "kind": "hair",
+            "label": "hair tip",
+            "bones": [
+              "H_0_2",
+              "H_1_2",
+              "H_2_2"
+            ],
+            "params": {
+              "freq": 1.1,
+              "zeta": 0.35,
+              "maxDeg": 18,
+              "stretch": 0,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.26
+            }
+          }
+        ]
+      },
+      "npc": {
+        "home": [
+          -8,
+          13
+        ],
+        "radius": 6,
+        "baseMood": 20,
+        "personality": {
+          "blurb": "Warm and sunny. Easy to talk to.",
+          "bias": {
+            "joke": 0.06,
+            "flirt": 0.08,
+            "compliment": 0.06
+          }
+        }
+      },
+      "gender": "female",
+      "faceExt": {
+        "up": 10,
+        "down": 12,
+        "side": 14,
+        "lidFollow": 0.35
+      },
+      "_notes": "Copied from motion-studio/projects/chars-02/out (originals untouched). Placeholder name; rename freely. Motion v2 model (Dec 14): spike/hand fixed in the mesh, so no hideTris.",
+      "skipClips": "^ArmatureAction$"
+    },
+    {
+      "id": "fiona",
+      "name": "Fiona",
+      "playable": true,
+      "adult": true,
+      "blurb": "Motion's Character F: big dark curls, dark metallic halter mini dress, stilettos. Expressions, jiggle + hair springs, 5 dance emotes.",
+      "model": "/characters/fiona/model.glb",
+      "facing": "+X",
+      "scale": 1,
+      "materials": {
+        "preset": "rose",
+        "poresTexture": "/characters/rose/pores_n.png",
+        "suit": {
+          "name": "Dress",
+          "roughness": 0.4,
+          "metalness": 0.3,
+          "sheen": 0.2,
+          "sheenRoughness": 0.4,
+          "envMapIntensity": 1.0
+        },
+        "trueColor": true
+      },
+      "extraAnimations": [
+        "/characters/fiona/dances.glb"
+      ],
+      "skipTracks": "^(J_|H_|EyeBall)",
+      "animMap": {},
+      "retarget": {
+        "fromLibrary": true,
+        "armAbductDeg": 5,
+        "boneMap": {
+          "hips": "Hip",
+          "spine": "Waist",
+          "spine1": "Spine01",
+          "spine2": "Spine02",
+          "neck": "NeckTwist01",
+          "head": "Head",
+          "L.shoulder": "L_Clavicle",
+          "L.arm": "L_Upperarm",
+          "L.forearm": "L_Forearm",
+          "L.hand": "L_Hand",
+          "R.shoulder": "R_Clavicle",
+          "R.arm": "R_Upperarm",
+          "R.forearm": "R_Forearm",
+          "R.hand": "R_Hand",
+          "L.upleg": "L_Thigh",
+          "L.leg": "L_Calf",
+          "L.foot": "L_Foot",
+          "L.toe": "L_ToeBase",
+          "R.upleg": "R_Thigh",
+          "R.leg": "R_Calf",
+          "R.foot": "R_Foot",
+          "R.toe": "R_ToeBase"
+        }
+      },
+      "emotes": [
+        {
+          "label": "Blended routine",
+          "clip": "blended",
+          "face": "smirk"
+        },
+        {
+          "label": "Belly dance",
+          "clip": "belly",
+          "face": "sultry"
+        },
+        {
+          "label": "Samba",
+          "clip": "samba",
+          "face": "smile"
+        },
+        {
+          "label": "Hip hop",
+          "clip": "hiphop",
+          "face": "smirk"
+        },
+        {
+          "label": "Salsa",
+          "clip": "salsa",
+          "face": "smile"
+        }
+      ],
+      "face": true,
+      "springs": {
+        "strength": 1,
+        "hairStrength": 1,
+        "colliders": [
+          {
+            "bone": "Head",
+            "offset": [
+              -0.02,
+              0.06,
+              0
+            ],
+            "radius": 0.12
+          },
+          {
+            "bone": "Spine02",
+            "offset": [
+              -0.04,
+              0.05,
+              0
+            ],
+            "radius": 0.17
+          },
+          {
+            "bone": "Spine01",
+            "offset": [
+              -0.04,
+              0,
+              0
+            ],
+            "radius": 0.16
+          },
+          {
+            "bone": "Pelvis",
+            "offset": [
+              -0.06,
+              -0.02,
+              0
+            ],
+            "radius": 0.19
+          }
+        ],
+        "groups": [
+          {
+            "kind": "jiggle",
+            "label": "breasts",
+            "bones": [
+              "J_BreastL",
+              "J_BreastR"
+            ],
+            "params": {
+              "freq": 2.25,
+              "zeta": 0.11,
+              "maxDeg": 26,
+              "stretch": 0.05,
+              "gain": 1.3,
+              "gravity": 1,
+              "length": 0.138
+            }
+          },
+          {
+            "kind": "jiggle",
+            "label": "glutes",
+            "bones": [
+              "J_GluteL",
+              "J_GluteR"
+            ],
+            "params": {
+              "freq": 2.6,
+              "zeta": 0.16,
+              "maxDeg": 20,
+              "stretch": 0.04,
+              "gain": 1.2,
+              "gravity": 1,
+              "length": 0.112
+            }
+          },
+          {
+            "kind": "hair",
+            "label": "hair root",
+            "bones": [
+              "H_0_0",
+              "H_1_0",
+              "H_2_0"
+            ],
+            "params": {
+              "freq": 1.6,
+              "zeta": 0.45,
+              "maxDeg": 10,
+              "stretch": 0,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.26
+            }
+          },
+          {
+            "kind": "hair",
+            "label": "hair mid",
+            "bones": [
+              "H_0_1",
+              "H_1_1",
+              "H_2_1"
+            ],
+            "params": {
+              "freq": 1.3,
+              "zeta": 0.4,
+              "maxDeg": 14,
+              "stretch": 0,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.26
+            }
+          },
+          {
+            "kind": "hair",
+            "label": "hair tip",
+            "bones": [
+              "H_0_2",
+              "H_1_2",
+              "H_2_2"
+            ],
+            "params": {
+              "freq": 1.1,
+              "zeta": 0.35,
+              "maxDeg": 18,
+              "stretch": 0,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.26
+            }
+          }
+        ]
+      },
+      "npc": {
+        "home": [
+          11,
+          -13
+        ],
+        "radius": 6,
+        "baseMood": 20,
+        "personality": {
+          "blurb": "Bold, dramatic and a bit of a show-off.",
+          "bias": {
+            "joke": 0.1,
+            "flirt": 0.1,
+            "compliment": 0.02
+          }
+        }
+      },
+      "gender": "female",
+      "faceExt": {
+        "up": 10,
+        "down": 12,
+        "side": 14,
+        "lidFollow": 0.35
+      },
+      "_notes": "Copied from motion-studio/projects/chars-02/out (originals untouched). Placeholder name; rename freely. Motion v2 model (Dec 14): spike/hand fixed in the mesh, so no hideTris.",
+      "skipClips": "^ArmatureAction$"
+    }
+  ]
+}

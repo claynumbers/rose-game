@@ -1,0 +1,30 @@
+PASS player=michelle: others (incl. Rose) spawn as NPCs  ["rose","alex","marcus","jade","nia","bianca","chloe","elena","fiona"]
+PASS michelle walks  "walk"
+PASS michelle: no console errors  []
+PASS player=alex: others (incl. Rose) spawn as NPCs  ["rose","michelle","marcus","jade","nia","bianca","chloe","elena","fiona"]
+PASS alex walks  "walk"
+PASS Rose as an NPC keeps her 13 spring bones  13
+PASS alex: no console errors  []
+PASS player=marcus: others (incl. Rose) spawn as NPCs  ["rose","michelle","alex","jade","nia","bianca","chloe","elena","fiona"]
+PASS marcus walks  "Walk"
+PASS marcus: no console errors  []
+PASS player=jade: others (incl. Rose) spawn as NPCs  ["rose","michelle","alex","marcus","nia","bianca","chloe","elena","fiona"]
+PASS jade walks  "walk"
+PASS jade: no console errors  []
+PASS player=nia: others (incl. Rose) spawn as NPCs  ["rose","michelle","alex","marcus","jade","bianca","chloe","elena","fiona"]
+PASS nia walks  "walk"
+PASS nia: no console errors  []
+PASS player=bianca: others (incl. Rose) spawn as NPCs  ["rose","michelle","alex","marcus","jade","nia","chloe","elena","fiona"]
+PASS bianca walks  "walk"
+PASS bianca: no console errors  []
+PASS player=chloe: others (incl. Rose) spawn as NPCs  ["rose","michelle","alex","marcus","jade","nia","bianca","elena","fiona"]
+PASS chloe walks  "walk"
+PASS chloe: no console errors  []
+PASS player=elena: others (incl. Rose) spawn as NPCs  ["rose","michelle","alex","marcus","jade","nia","bianca","chloe","fiona"]
+PASS elena walks  "walk"
+PASS elena: no console errors  []
+PASS player=fiona: others (incl. Rose) spawn as NPCs  ["rose","michelle","alex","marcus","jade","nia","bianca","chloe","elena"]
+PASS fiona walks  "walk"
+PASS fiona: no console errors  []
+PASS dropped .glb loads as playable character with retargeted idle  {"id":"custom-1","x":0,"z":12,"heading":0,"speed":0,"clip":"idle"}
+PASS dropped file: no console errors  []

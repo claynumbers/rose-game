@@ -1,0 +1,112 @@
+bianca as player {"id":"bianca","bones":97,"springs":13,"missing":[],"jiggle":4,"faceMeshes":4,"available":42,"eyes":2,"hasAngry":true,"clips":["blended","belly","samba","hiphop","salsa","idle","walk","run","agree","headshake","sad_pose","sneak","dance_samba","lotus_female","lotus_male"],"h":1.71,"mats":["Skin","Bikini","Hair","Eye","Face","MouthInterior","Teeth","Brows"],"lotus":2,"facing":"+X"}
+PASS bianca as player: loaded  "bianca"
+PASS bianca as player: 13 spring bones (4 jiggle + 9 hair), none missing  [13,4,[]]
+PASS bianca as player: face drives all 42 morphs + 2 eye bones + face_ext presets  [4,42,2,true]
+PASS bianca as player: 5 dances + both lotus clips, no ArmatureAction rest clip  ["blended","belly","samba","hiphop","salsa","idle","walk","run","agree","headshake","sad_pose","sneak","dance_samba","lotus_female","lotus_male"]
+PASS bianca as player: own suit material (not latex)  ["Skin","Bikini","Hair","Eye","Face","MouthInterior","Teeth","Brows"]
+PASS bianca as player: sensible height  1.71
+PASS bianca as player: rig has >= 97 bones  97
+PASS bianca as player: idle/walk/run + 5 dances each drive the skeleton away from bind pose (no T-pose)  {"idle":3.7,"walk":5.8,"run":8.8,"blended":15.8,"belly":17.3,"samba":11,"hiphop":16.4,"salsa":8.3}
+PASS bianca as player: eye turn clamped (approx 10 up / 12 down / 14 side)  {"up":10,"down":12,"side":14}
+PASS bianca as player: walks (moved 1.90 m)  ["idle","walk"]
+PASS bianca as player: walks FORWARD (visual facing vs movement dot)  {"avg":0.99,"n":11}
+PASS bianca as player: locomotion clip is walk/run  "walk"
+PASS bianca as player: 5 dance emotes, no lotus  ["1Blended routine","2Belly dance","3Samba","4Hip hop","5Salsa","6Stop"]
+PASS bianca as player: all 5 emotes play their dance  ["blended","belly","samba","hiphop","salsa"]
+PASS bianca as player: no warnings mentioning bianca  []
+PASS bianca as player: no console errors  []
+chloe as player {"id":"chloe","bones":97,"springs":13,"missing":[],"jiggle":4,"faceMeshes":4,"available":42,"eyes":2,"hasAngry":true,"clips":["blended","belly","samba","hiphop","salsa","idle","walk","run","agree","headshake","sad_pose","sneak","dance_samba","lotus_female","lotus_male"],"h":1.72,"mats":["Skin","Dress","Hair","Gold","MAT_Hoop","Eye","Face","MouthInterior","Teeth","Brows"],"lotus":2,"facing":"+X"}
+PASS chloe as player: loaded  "chloe"
+PASS chloe as player: 13 spring bones (4 jiggle + 9 hair), none missing  [13,4,[]]
+PASS chloe as player: face drives all 42 morphs + 2 eye bones + face_ext presets  [4,42,2,true]
+PASS chloe as player: 5 dances + both lotus clips, no ArmatureAction rest clip  ["blended","belly","samba","hiphop","salsa","idle","walk","run","agree","headshake","sad_pose","sneak","dance_samba","lotus_female","lotus_male"]
+PASS chloe as player: own suit material (not latex)  ["Skin","Dress","Hair","Gold","MAT_Hoop","Eye","Face","MouthInterior","Teeth","Brows"]
+PASS chloe as player: sensible height  1.72
+PASS chloe as player: rig has >= 97 bones  97
+PASS chloe as player: idle/walk/run + 5 dances each drive the skeleton away from bind pose (no T-pose)  {"idle":4.1,"walk":6,"run":9.1,"blended":15.8,"belly":18.4,"samba":11,"hiphop":16.4,"salsa":8.3}
+PASS chloe as player: eye turn clamped (approx 10 up / 12 down / 14 side)  {"up":10,"down":12,"side":14}
+PASS chloe as player: walks (moved 2.27 m)  ["idle","walk"]
+PASS chloe as player: walks FORWARD (visual facing vs movement dot)  {"avg":0.99,"n":12}
+PASS chloe as player: locomotion clip is walk/run  "walk"
+PASS chloe as player: 5 dance emotes, no lotus  ["1Blended routine","2Belly dance","3Samba","4Hip hop","5Salsa","6Stop"]
+PASS chloe as player: all 5 emotes play their dance  ["blended","belly","samba","hiphop","salsa"]
+PASS chloe as player: no warnings mentioning chloe  []
+PASS chloe as player: no console errors  []
+elena as player {"id":"elena","bones":97,"springs":13,"missing":[],"jiggle":4,"faceMeshes":4,"available":42,"eyes":2,"hasAngry":true,"clips":["blended","belly","samba","hiphop","salsa","idle","walk","run","agree","headshake","sad_pose","sneak","dance_samba","lotus_female","lotus_male"],"h":1.7,"mats":["Skin","Gold","Hair","Eye","Face","MouthInterior","Teeth","Brows"],"lotus":2,"facing":"+X"}
+PASS elena as player: loaded  "elena"
+PASS elena as player: 13 spring bones (4 jiggle + 9 hair), none missing  [13,4,[]]
+PASS elena as player: face drives all 42 morphs + 2 eye bones + face_ext presets  [4,42,2,true]
+PASS elena as player: 5 dances + both lotus clips, no ArmatureAction rest clip  ["blended","belly","samba","hiphop","salsa","idle","walk","run","agree","headshake","sad_pose","sneak","dance_samba","lotus_female","lotus_male"]
+PASS elena as player: own suit material (not latex)  ["Skin","Gold","Hair","Eye","Face","MouthInterior","Teeth","Brows"]
+PASS elena as player: sensible height  1.7
+PASS elena as player: rig has >= 97 bones  97
+PASS elena as player: idle/walk/run + 5 dances each drive the skeleton away from bind pose (no T-pose)  {"idle":4.5,"walk":6,"run":9.1,"blended":15.8,"belly":17.3,"samba":11,"hiphop":16.4,"salsa":8.3}
+PASS elena as player: eye turn clamped (approx 10 up / 12 down / 14 side)  {"up":10,"down":12,"side":14}
+PASS elena as player: walks (moved 2.24 m)  ["idle","walk"]
+PASS elena as player: walks FORWARD (visual facing vs movement dot)  {"avg":0.99,"n":12}
+PASS elena as player: locomotion clip is walk/run  "walk"
+PASS elena as player: 5 dance emotes, no lotus  ["1Blended routine","2Belly dance","3Samba","4Hip hop","5Salsa","6Stop"]
+PASS elena as player: all 5 emotes play their dance  ["blended","belly","samba","hiphop","salsa"]
+PASS elena as player: no warnings mentioning elena  []
+PASS elena as player: no console errors  []
+fiona as player {"id":"fiona","bones":97,"springs":13,"missing":[],"jiggle":4,"faceMeshes":4,"available":42,"eyes":2,"hasAngry":true,"clips":["blended","belly","samba","hiphop","salsa","idle","walk","run","agree","headshake","sad_pose","sneak","dance_samba","lotus_female","lotus_male"],"h":1.72,"mats":["Skin","Dress","Hair","Gold","Eye","Face","MouthInterior","Teeth","Brows"],"lotus":2,"facing":"+X"}
+PASS fiona as player: loaded  "fiona"
+PASS fiona as player: 13 spring bones (4 jiggle + 9 hair), none missing  [13,4,[]]
+PASS fiona as player: face drives all 42 morphs + 2 eye bones + face_ext presets  [4,42,2,true]
+PASS fiona as player: 5 dances + both lotus clips, no ArmatureAction rest clip  ["blended","belly","samba","hiphop","salsa","idle","walk","run","agree","headshake","sad_pose","sneak","dance_samba","lotus_female","lotus_male"]
+PASS fiona as player: own suit material (not latex)  ["Skin","Dress","Hair","Gold","Eye","Face","MouthInterior","Teeth","Brows"]
+PASS fiona as player: sensible height  1.72
+PASS fiona as player: rig has >= 97 bones  97
+PASS fiona as player: idle/walk/run + 5 dances each drive the skeleton away from bind pose (no T-pose)  {"idle":3.9,"walk":5.4,"run":8.7,"blended":15.8,"belly":17.3,"samba":11,"hiphop":16.4,"salsa":8.3}
+PASS fiona as player: eye turn clamped (approx 10 up / 12 down / 14 side)  {"up":10,"down":12,"side":14}
+PASS fiona as player: walks (moved 2.08 m)  ["idle","walk"]
+PASS fiona as player: walks FORWARD (visual facing vs movement dot)  {"avg":0.98,"n":12}
+PASS fiona as player: locomotion clip is walk/run  "walk"
+PASS fiona as player: 5 dance emotes, no lotus  ["1Blended routine","2Belly dance","3Samba","4Hip hop","5Salsa","6Stop"]
+PASS fiona as player: all 5 emotes play their dance  ["blended","belly","samba","hiphop","salsa"]
+PASS fiona as player: no warnings mentioning fiona  []
+PASS fiona as player: no console errors  []
+bianca as NPC {"id":"bianca","bones":97,"springs":13,"missing":[],"jiggle":4,"faceMeshes":4,"available":42,"eyes":2,"hasAngry":true,"clips":["blended","belly","samba","hiphop","salsa","idle","walk","run","agree","headshake","sad_pose","sneak","dance_samba","lotus_female","lotus_male"],"h":1.71,"mats":["Skin","Bikini","Hair","Eye","Face","MouthInterior","Teeth","Brows"],"lotus":2,"facing":"+X"}
+PASS bianca as NPC: loaded  "bianca"
+PASS bianca as NPC: 13 spring bones (4 jiggle + 9 hair), none missing  [13,4,[]]
+PASS bianca as NPC: face drives all 42 morphs + 2 eye bones + face_ext presets  [4,42,2,true]
+PASS bianca as NPC: 5 dances + both lotus clips, no ArmatureAction rest clip  ["blended","belly","samba","hiphop","salsa","idle","walk","run","agree","headshake","sad_pose","sneak","dance_samba","lotus_female","lotus_male"]
+PASS bianca as NPC: own suit material (not latex)  ["Skin","Bikini","Hair","Eye","Face","MouthInterior","Teeth","Brows"]
+PASS bianca as NPC: sensible height  1.71
+PASS bianca as NPC: rig has >= 97 bones  97
+PASS bianca as NPC: idle/walk/run + 5 dances each drive the skeleton away from bind pose (no T-pose)  {"idle":3.7,"walk":5.8,"run":8.8,"blended":15.8,"belly":17.3,"samba":11,"hiphop":16.4,"salsa":8.3}
+PASS bianca as NPC: eye turn clamped (approx 10 up / 12 down / 14 side)  {"up":10,"down":12,"side":14}
+chloe as NPC {"id":"chloe","bones":97,"springs":13,"missing":[],"jiggle":4,"faceMeshes":4,"available":42,"eyes":2,"hasAngry":true,"clips":["blended","belly","samba","hiphop","salsa","idle","walk","run","agree","headshake","sad_pose","sneak","dance_samba","lotus_female","lotus_male"],"h":1.72,"mats":["Skin","Dress","Hair","Gold","MAT_Hoop","Eye","Face","MouthInterior","Teeth","Brows"],"lotus":2,"facing":"+X"}
+PASS chloe as NPC: loaded  "chloe"
+PASS chloe as NPC: 13 spring bones (4 jiggle + 9 hair), none missing  [13,4,[]]
+PASS chloe as NPC: face drives all 42 morphs + 2 eye bones + face_ext presets  [4,42,2,true]
+PASS chloe as NPC: 5 dances + both lotus clips, no ArmatureAction rest clip  ["blended","belly","samba","hiphop","salsa","idle","walk","run","agree","headshake","sad_pose","sneak","dance_samba","lotus_female","lotus_male"]
+PASS chloe as NPC: own suit material (not latex)  ["Skin","Dress","Hair","Gold","MAT_Hoop","Eye","Face","MouthInterior","Teeth","Brows"]
+PASS chloe as NPC: sensible height  1.72
+PASS chloe as NPC: rig has >= 97 bones  97
+PASS chloe as NPC: idle/walk/run + 5 dances each drive the skeleton away from bind pose (no T-pose)  {"idle":4.1,"walk":6.2,"run":9.1,"blended":15.8,"belly":17.3,"samba":11,"hiphop":17,"salsa":8.3}
+PASS chloe as NPC: eye turn clamped (approx 10 up / 12 down / 14 side)  {"up":10,"down":12,"side":14}
+elena as NPC {"id":"elena","bones":97,"springs":13,"missing":[],"jiggle":4,"faceMeshes":4,"available":42,"eyes":2,"hasAngry":true,"clips":["blended","belly","samba","hiphop","salsa","idle","walk","run","agree","headshake","sad_pose","sneak","dance_samba","lotus_female","lotus_male"],"h":1.7,"mats":["Skin","Gold","Hair","Eye","Face","MouthInterior","Teeth","Brows"],"lotus":2,"facing":"+X"}
+PASS elena as NPC: loaded  "elena"
+PASS elena as NPC: 13 spring bones (4 jiggle + 9 hair), none missing  [13,4,[]]
+PASS elena as NPC: face drives all 42 morphs + 2 eye bones + face_ext presets  [4,42,2,true]
+PASS elena as NPC: 5 dances + both lotus clips, no ArmatureAction rest clip  ["blended","belly","samba","hiphop","salsa","idle","walk","run","agree","headshake","sad_pose","sneak","dance_samba","lotus_female","lotus_male"]
+PASS elena as NPC: own suit material (not latex)  ["Skin","Gold","Hair","Eye","Face","MouthInterior","Teeth","Brows"]
+PASS elena as NPC: sensible height  1.7
+PASS elena as NPC: rig has >= 97 bones  97
+PASS elena as NPC: idle/walk/run + 5 dances each drive the skeleton away from bind pose (no T-pose)  {"idle":4.5,"walk":6,"run":9.1,"blended":14.6,"belly":17.3,"samba":11,"hiphop":16.4,"salsa":8.3}
+PASS elena as NPC: eye turn clamped (approx 10 up / 12 down / 14 side)  {"up":10,"down":12,"side":14}
+fiona as NPC {"id":"fiona","bones":97,"springs":13,"missing":[],"jiggle":4,"faceMeshes":4,"available":42,"eyes":2,"hasAngry":true,"clips":["blended","belly","samba","hiphop","salsa","idle","walk","run","agree","headshake","sad_pose","sneak","dance_samba","lotus_female","lotus_male"],"h":1.72,"mats":["Skin","Dress","Hair","Gold","Eye","Face","MouthInterior","Teeth","Brows"],"lotus":2,"facing":"+X"}
+PASS fiona as NPC: loaded  "fiona"
+PASS fiona as NPC: 13 spring bones (4 jiggle + 9 hair), none missing  [13,4,[]]
+PASS fiona as NPC: face drives all 42 morphs + 2 eye bones + face_ext presets  [4,42,2,true]
+PASS fiona as NPC: 5 dances + both lotus clips, no ArmatureAction rest clip  ["blended","belly","samba","hiphop","salsa","idle","walk","run","agree","headshake","sad_pose","sneak","dance_samba","lotus_female","lotus_male"]
+PASS fiona as NPC: own suit material (not latex)  ["Skin","Dress","Hair","Gold","Eye","Face","MouthInterior","Teeth","Brows"]
+PASS fiona as NPC: sensible height  1.72
+PASS fiona as NPC: rig has >= 97 bones  97
+PASS fiona as NPC: idle/walk/run + 5 dances each drive the skeleton away from bind pose (no T-pose)  {"idle":3.9,"walk":5.4,"run":8.7,"blended":15.8,"belly":17.3,"samba":11,"hiphop":17,"salsa":8.3}
+PASS fiona as NPC: eye turn clamped (approx 10 up / 12 down / 14 side)  {"up":10,"down":12,"side":14}
+PASS all four spawn as NPCs  ["michelle","alex","marcus","jade","nia","bianca","chloe","elena","fiona"]
+PASS NPC run: no console warnings/errors  []
+PASS NPC run: no console errors  []
+ALL PASS

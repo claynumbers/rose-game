@@ -1,0 +1,417 @@
+import * as THREE from 'three';
+import { buildWorld, groundY, BOUNDS } from './world.js';
+import { Loaders, loadCharacter, setClothLevel } from './character.js';
+import * as Soc from './social.js';
+import { QualityManager, detectDevice } from './quality.js';
+import { createPipeline } from './render.js';
+import { createTouch } from './touch.js';
+
+const Q = new URLSearchParams(location.search);
+const DEBUG = Q.has('debug'), LUCK = Q.has('luck');
+const H = 1 / 120, $ = id => document.getElementById(id);
+const rng = Q.has('seed') ? Soc.mulberry32(+Q.get('seed')) : Math.random;
+const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+const AGE_KEY = 'rosegame.age18';
+
+// ---------- renderer / scene ----------
+// quality tier is detected first (probe context) so Low can use cheap MSAA instead of post-process AA
+const qstore = (() => { try { localStorage.setItem('_q', '1'); localStorage.removeItem('_q'); return localStorage; } catch { const m = {}; return { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = v; } }; } })();
+const forcedQ = ['low', 'medium', 'high', 'ultra'].includes(Q.get('q')) ? Q.get('q') : (Q.has('lowfx') ? 'low' : null);
+const device = detectDevice(null);
+let world = null, pipe = null, clothFn = null;   // clothFn: set once the actor list exists; pushes the tier's cloth level (preset.cloth) to every actor
+const qm = new QualityManager({ device, store: qstore, forced: forcedQ, apply: (tier, pr, res) => { if (world) world.setQuality(pr); if (pipe) pipe.setPreset(pr, res); clothFn?.(pr.cloth ?? 1); qualityLabel(); } });
+const renderer = new THREE.WebGLRenderer({ antialias: qm.tier === 'low', powerPreference: 'high-performance', stencil: false });
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+$('app').appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.12, 3000);
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+world = buildWorld(scene, renderer, { preset: qm.preset });
+pipe = createPipeline(renderer, scene, camera);
+qm.set(false);
+function qualityLabel() { const b = document.querySelector('#pause [data-act=quality]'); if (b) b.textContent = 'Graphics: ' + qm.label(); }
+const loaders = new Loaders(renderer);
+
+// ---------- global state ----------
+const G = { cfg: null, roster: null, presets: null, library: null, save: null, running: false, paused: false, player: null, npcs: [], actors: [], menu: null, pair: null,
+  cam: { yaw: Math.PI, pitch: 0.28, dist: 3.4, t: new THREE.Vector3() }, keys: new Set(), clock: 0, emote: null, extraDefs: [], jiggleOn: true, fps: 0 };
+const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { const m = {}; return { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = v; } }; } })();
+const persist = () => Soc.writeSave(store, G.save);
+clothFn = lvl => { for (const a of G.actors) setClothLevel(a.ch, lvl); };
+
+async function boot() {
+  const [roster, cfg, presets, library] = await Promise.all(['/characters/roster.json', '/data/interactions.json', '/data/bonemap-presets.json', '/data/animation-library.json'].map(u => loaders.fetchJson(u)));
+  Object.assign(G, { roster, cfg, presets, library, save: Soc.loadSave(store) });
+  idleCam(); requestAnimationFrame(frame);
+  if (store.getItem(AGE_KEY) === '1') showSelect(); else show('agegate');
+}
+const show = id => $(id).classList.remove('hidden'), hide = id => $(id).classList.add('hidden');
+$('age-yes').onclick = () => { store.setItem(AGE_KEY, '1'); hide('agegate'); showSelect(); };
+$('age-no').onclick = () => { location.href = 'about:blank'; };
+
+// ---------- character select ----------
+let selected = null;
+function playableDefs() { return [...G.roster.characters.filter(c => c.playable !== false), ...G.extraDefs]; }
+function showSelect() {
+  hide('hud'); hide('pause'); G.running = false; selected = G.save.player && playableDefs().some(d => d.id === G.save.player) ? G.save.player : G.roster.defaultPlayer;
+  const cards = $('cards'); cards.innerHTML = '';
+  for (const d of playableDefs()) {
+    const el = document.createElement('div'); el.className = 'card' + (d.id === selected ? ' sel' : ''); el.dataset.id = d.id;
+    el.innerHTML = '<b>' + d.name + '</b><span>' + (d.blurb || '') + '</span>';
+    el.onclick = () => { selected = d.id; startGame(d.id); };
+    cards.appendChild(el);
+  }
+  show('select');
+}
+// drop / pick your own character file
+function addCustom(file) {
+  const ext = file.name.split('.').pop().toLowerCase(); if (!['glb', 'gltf', 'fbx'].includes(ext)) { toast('Drop a .glb, .gltf or .fbx file'); return; }
+  const id = 'custom-' + (G.extraDefs.length + 1);
+  G.extraDefs.push({ id, name: file.name.replace(/\.[^.]+$/, ''), playable: true, adult: true, blurb: 'Your dropped file (this session only). Facing +Z, 1.75 m, animations retargeted from the library.',
+    model: URL.createObjectURL(file), ext, facing: '+Z', height: 1.75, animMap: {}, retarget: { fromLibrary: true }, npc: null });
+  hide('dropzone'); showSelect();
+}
+addEventListener('dragover', e => { e.preventDefault(); show('dropzone'); }); addEventListener('dragleave', e => { if (!e.relatedTarget) hide('dropzone'); });
+addEventListener('drop', e => { e.preventDefault(); hide('dropzone'); const f = e.dataTransfer?.files?.[0]; if (f) addCustom(f); });
+$('file').onchange = e => { const f = e.target.files[0]; if (f) addCustom(f); };
+
+// ---------- actors ----------
+class Actor {
+  constructor(ch, isPlayer, npcCfg) {
+    Object.assign(this, { ch, isPlayer, npc: npcCfg, x: 0, z: 0, heading: 0, speed: 0, state: 'idle', timer: 1 + Math.random() * 2, target: null, stuck: 0, hold: false, lock: null, anim: null, name: ch.name, id: ch.id, radius: 0.35 });
+    this.blob = world.makeBlob(); this.blob.scale.setScalar(1.05 * (ch.height || 1.75) / 1.75);   // soft contact shadow under the feet
+  }
+  setPos(x, z) { this.x = x; this.z = z; this.sync(); }
+  sync() { const y = groundY(this.x, this.z); this.ch.root.position.set(this.x, y, this.z); this.ch.root.rotation.y = this.heading; this.ch.heading = this.heading; this.blob.position.set(this.x, Math.max(y, world.WATER_Y) + 0.03, this.z); }
+  // move/turn towards a direction; speed in m/s. returns actual speed
+  drive(dx, dz, speed, h) {
+    if (speed > 0) {
+      const want = Math.atan2(dx, dz), d = wrapA(want - this.heading); this.heading += Math.sign(d) * Math.min(Math.abs(d), 11 * h);
+      const f = Math.max(0, Math.cos(d)) ** 2 * (Math.abs(d) < 2 ? 1 : 0.1);
+      const sp = speed * (groundY(this.x, this.z) < world.WATER_Y ? 0.6 : 1) * Math.max(0.35, f);
+      const [nx, nz] = world.collide(this.x + Math.sin(this.heading) * sp * h, this.z + Math.cos(this.heading) * sp * h, this.radius);
+      this.speed = Math.hypot(nx - this.x, nz - this.z) / h; this.x = nx; this.z = nz;
+    } else this.speed = 0;
+    this.sync();
+  }
+  turnTo(x, z, h, rate = 6) { const d = wrapA(Math.atan2(x - this.x, z - this.z) - this.heading); this.heading += Math.sign(d) * Math.min(Math.abs(d), rate * h); this.sync(); }
+  locomotion() {
+    if (this.anim && G.clock < this.anim.until) return;
+    this.anim = null; const s = this.speed;
+    if (s < 0.15) this.ch.play('idle'); else if (s < 2.5) this.ch.play('walk', { timeScale: THREE.MathUtils.clamp(s / 1.45, 0.6, 1.5) }); else this.ch.play('run', { timeScale: THREE.MathUtils.clamp(s / 3.9, 0.7, 1.4) });
+  }
+  playOnce(names, face) { const r = this.ch.findClip(names); if (!r) return; this.ch.play(names, { loop: false, fade: 0.2, restart: true }); this.anim = { until: G.clock + r.clip.duration }; if (face) this.ch.setExpression(face, r.clip.duration + 1); }
+  get pos() { return this.ch.root.position; }
+}
+
+async function startGame(playerId) {
+  hide('select'); show('loading'); const defs = playableDefs(); const pdef = defs.find(d => d.id === playerId);
+  G.running = false; clearActors(); G.save.player = playerId; G.emote = null; G.menu = null; G.pair = null; removePairProp();
+  const npcDefs = [...G.roster.characters, ...G.extraDefs].filter(d => d.npc && d.id !== playerId);
+  const total = 1 + npcDefs.length; let n = 0;
+  const step = async (d, label) => { $('load-title').textContent = 'Loading ' + d.name; $('load-msg').textContent = label; const ch = await loadCharacter(d, { loaders, renderer, presets: G.presets, library: G.library, clothLevel: qm.preset.cloth ?? 1 }); $('load-bar').style.width = (++n / total * 100) + '%'; await new Promise(r => setTimeout(r)); return ch; };
+  $('load-bar').style.width = '0%';
+  try {
+    const pch = await step(pdef, 'your character'); scene.add(pch.root);
+    const p = new Actor(pch, true); p.radius = 0.32; G.player = p; G.actors.push(p);
+    p.heading = 0; p.setPos(0, 12); pch.place(0, 12, 0); pch.root.position.y = groundY(0, 12);
+    for (const d of npcDefs) {
+      const ch = await step(d, 'NPC'); scene.add(ch.root); const a = new Actor(ch, false, d.npc); const [hx, hz] = d.npc.home;
+      a.home = [hx, hz]; a.heading = Math.random() * 6.28; a.setPos(hx, hz); ch.place(hx, hz, a.heading); a.st = Soc.npcState(G.save, d.id, d.npc.baseMood || 0); G.npcs.push(a); G.actors.push(a); makeTag(a);
+    }
+  } catch (e) { console.error(e); $('load-title').textContent = 'Failed to load'; $('load-msg').textContent = String(e.message || e); return; }
+  hide('loading'); show('hud'); $('hud-name').textContent = pdef.name;
+  world.shells.forEach(m => m.visible = !G.save.shells.includes(m.userData.idx)); updateHud();
+  G.cam.yaw = G.player.heading + Math.PI; G.cam.t.set(0, 1.4, 12); G.running = true; persist();
+  if (DEBUG) console.log('[rose-game] ready', pdef.id, 'retargeted:', pch_info());
+}
+function pch_info() { return JSON.stringify(Object.fromEntries([G.player, ...G.npcs].map(a => [a.id, { clips: [...a.ch.clips.keys()].length, retargeted: a.ch.retargeted, springs: a.ch.springs?.springs.length || 0, h: +a.ch.measuredHeight.toFixed(2) }]))); }
+function clearActors() {
+  for (const a of G.actors) { scene.remove(a.ch.root); scene.remove(a.blob); a.ch.mixer.stopAllAction(); a.tagEl?.remove(); } G.actors = []; G.npcs = []; G.player = null; $('tags').innerHTML = '';
+}
+
+// ---------- nametags ----------
+function makeTag(a) { const el = document.createElement('div'); el.className = 'tag'; el.innerHTML = '<div class="nm"></div><div class="bar"><i></i></div>'; $('tags').appendChild(el); a.tagEl = el; }
+const _v = new THREE.Vector3();
+function updateTags() {
+  for (const a of G.npcs) {
+    const el = a.tagEl; if (!el) continue; const d = Math.hypot(a.x - G.player.x, a.z - G.player.z);
+    _v.set(a.x, groundY(a.x, a.z) + a.ch.height + 0.3, a.z).project(camera);
+    if (d > 16 || _v.z > 1 || !G.running) { el.style.display = 'none'; continue; }
+    el.style.display = ''; el.style.left = (_v.x * 0.5 + 0.5) * innerWidth + 'px'; el.style.top = (-_v.y * 0.5 + 0.5) * innerHeight + 'px'; el.style.opacity = d > 11 ? 1 - (d - 11) / 5 : 1;
+    const mi = Soc.moodInfo(G.cfg, a.st.mood), unlocked = Soc.intimateUnlocked(a.st, G.cfg);
+    el.querySelector('.nm').textContent = (unlocked ? '💖 ' : '') + a.name + ' ' + mi.icon; el.querySelector('i').style.width = a.st.charm + '%';
+  }
+}
+
+// ---------- input ----------
+addEventListener('keydown', e => {
+  if (!G.running) return; const k = e.code;
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(k)) e.preventDefault();
+  if (e.repeat) return;
+  if (k === 'Escape') { pressEsc(); return; }
+  if (G.paused) return;
+  if (k === 'KeyE') { pressE(); return; }
+  if (k === 'KeyT') { pressT(); return; }
+  if (/^Digit[1-9]$/.test(k)) { const btns = [...document.querySelectorAll('#menu button[data-n], #emotes button[data-n]')].filter(b => !b.disabled && b.offsetParent); const b = btns.find(b => b.dataset.n === k.slice(5)); if (b) b.click(); return; }
+  G.keys.add(k);
+});
+function pressEsc() { if (G.menu) closeMenu(); else if (!$('emotes').classList.contains('hidden')) hide('emotes'); else if (G.pair) stopPair(); else togglePause(); }
+function pressE() { if (!G.running || G.paused) return; if (G.pair) stopPair(); else if (G.menu) closeMenu(); else interact(); }
+function pressT() { if (!G.running || G.paused || G.menu || G.pair) return; $('emotes').classList.contains('hidden') ? openEmotes() : hide('emotes'); }
+const TC = createTouch({ onE: pressE, onT: pressT, onMenu: () => { if (G.running) pressEsc(); } });
+$('prompt').addEventListener('click', pressE);
+addEventListener('keyup', e => G.keys.delete(e.code)); addEventListener('blur', () => G.keys.clear());
+// drag to look (mouse or one finger), pinch to zoom (two fingers)
+const ptrs = new Map(); let pinch = 0;
+renderer.domElement.style.touchAction = 'none';
+renderer.domElement.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); renderer.domElement.setPointerCapture(e.pointerId); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); } });
+renderer.domElement.addEventListener('pointermove', e => { const p = ptrs.get(e.pointerId); if (!p) return;
+  if (ptrs.size >= 2) { p.x = e.clientX; p.y = e.clientY; const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); G.cam.dist = THREE.MathUtils.clamp(G.cam.dist - (d - pinch) * 0.012, 1.4, 9); pinch = d; return; }
+  const k = e.pointerType === 'touch' ? 0.008 : 0.006; G.cam.yaw -= (e.clientX - p.x) * k; G.cam.pitch = THREE.MathUtils.clamp(G.cam.pitch + (e.clientY - p.y) * k * 0.85, -0.15, 1.2); p.x = e.clientX; p.y = e.clientY; });
+const ptrUp = e => { ptrs.delete(e.pointerId); }; renderer.domElement.addEventListener('pointerup', ptrUp); renderer.domElement.addEventListener('pointercancel', ptrUp);
+renderer.domElement.addEventListener('wheel', e => { G.cam.dist = THREE.MathUtils.clamp(G.cam.dist + e.deltaY * 0.003, 1.4, 9); e.preventDefault(); }, { passive: false });
+function togglePause(force) {
+  G.paused = force ?? !G.paused; G.paused ? show('pause') : hide('pause'); G.keys.clear();
+  $('pause').querySelector('[data-act=jiggle]').textContent = 'Jiggle: ' + (G.jiggleOn ? 'on' : 'off');
+}
+$('pause').onclick = e => {
+  const a = e.target.dataset?.act; if (!a) return;
+  if (a === 'resume') togglePause(false);
+  if (a === 'change') { togglePause(false); showSelect(); }
+  if (a === 'jiggle') { setJiggle(!G.jiggleOn); e.target.textContent = 'Jiggle: ' + (G.jiggleOn ? 'on' : 'off'); }
+  if (a === 'quality') { qm.cycle(); qualityLabel(); }
+  if (a === 'reset') { store.setItem(Soc.SAVE_KEY, ''); G.save = Soc.newSave(); G.save.player = G.player.id; world.shells.forEach(m => m.visible = true); G.npcs.forEach(n => n.st = Soc.npcState(G.save, n.id, n.npc.baseMood || 0)); updateHud(); persist(); togglePause(false); toast('Save reset'); }
+};
+function setJiggle(on) { G.jiggleOn = on; for (const a of G.actors) if (a.ch.springs) { a.ch.springs.strength = on ? (a.ch.def.springs.strength ?? 1) : 0; a.ch.springs.hairStrength = on ? (a.ch.def.springs.hairStrength ?? 1) : 0; } }
+
+// ---------- toast / hud ----------
+let toastT = 0; function toast(t) { const el = $('toast'); el.textContent = t; show('toast'); toastT = 2.4; }
+function updateHud() { $('hud-gifts').textContent = '🎁 ' + G.save.gifts; $('hud-shells').textContent = '🐚 ' + G.save.shells.length + '/' + world.shells.length; }
+
+// ---------- interaction ----------
+function nearest() {
+  let best = null, bd = 1e9; const p = G.player;
+  for (const a of G.npcs) { const d = Math.hypot(a.x - p.x, a.z - p.z); if (d < 2.6 && d < bd && !a.lock) { best = { kind: 'npc', a }; bd = d; } }
+  for (const m of world.shells) { if (!m.visible) continue; const d = Math.hypot(m.position.x - p.x, m.position.z - p.z); if (d < 1.7 && d < bd) { best = { kind: 'shell', m }; bd = d; } }
+  return best;
+}
+function interact() {
+  const t = nearest(); if (!t) return;
+  if (t.kind === 'shell') { t.m.visible = false; G.save.shells.push(t.m.userData.idx); G.save.gifts++; persist(); updateHud(); toast('Found a shell – +1 gift 🎁'); }
+  else openMenu(t.a);
+}
+function openMenu(a) {
+  hide('emotes'); G.menu = { a, sub: 'main', log: '', logCls: '' }; a.st.met = true; G.keys.clear(); a.hold = true; renderMenu();
+}
+function closeMenu() { if (!G.menu) return; G.menu.a.hold = false; G.menu = null; hide('menu'); }
+function renderMenu() {
+  const m = G.menu; if (!m) return; const a = m.a, st = a.st, cfg = G.cfg, mi = Soc.moodInfo(cfg, st.mood), unlocked = Soc.intimateUnlocked(st, cfg);
+  let h = '<div class="mrow"><h3>' + a.name + '</h3><span title="Mood">' + mi.icon + ' ' + mi.label + '</span></div><div class="blurb">' + (a.npc.personality?.blurb || '') + '</div>' +
+    '<div class="mrow"><small>Charm ' + Math.round(st.charm) + '/100</small><small>' + (unlocked ? '💖 Intimate unlocked' : 'Intimate at ' + cfg.intimateThreshold) + '</small></div>' +
+    '<div class="bar"><i style="width:' + st.charm + '%"></i><span class="thr" style="left:' + cfg.intimateThreshold + '%"></span></div><div style="height:8px"></div>';
+  let n = 0;
+  if (m.sub === 'main') {
+    for (const act of cfg.social) {
+      const why = Soc.blockReason(act, st, G.save, G.save.gameTime), ch = Math.round(Soc.chanceOf(act, st, a.npc.personality, cfg) * 100); n++;
+      h += '<button class="mbtn" data-n="' + n + '" data-act="' + act.id + '"' + (why ? ' disabled' : '') + '><span><span class="n">' + n + '</span>' + act.icon + ' ' + act.label + '</span><small>' + (why ? why : ch + '%') + (act.cost ? ' · 🎁' + G.save.gifts : '') + '</small></button>';
+    }
+    n++; h += '<button class="mbtn" data-n="' + n + '" data-act="__intimate"' + (unlocked ? '' : ' disabled') + '><span><span class="n">' + n + '</span>🔞 Intimate ▸</span><small>' + (unlocked ? 'unlocked' : '🔒 charm ' + cfg.intimateThreshold) + '</small></button>';
+  } else {
+    for (const it of cfg.intimate) {
+      const why = intimateWhy(it, a); n++;
+      h += '<button class="mbtn" data-n="' + n + '" data-act="' + it.id + '"' + (why ? ' disabled' : '') + '><span><span class="n">' + n + '</span>' + it.icon + ' ' + it.label + (it.placeholder ? '<span class="tagph">PLACEHOLDER</span>' : '') + '</span><small>' + (why || '') + '</small></button>';
+    }
+    n++; h += '<button class="mbtn" data-n="' + n + '" data-act="__back"><span><span class="n">' + n + '</span>◂ Back</span></button>';
+  }
+  h += '<div id="log" class="' + m.logCls + '">' + m.log + '</div><div class="dim">E / Esc to leave</div>';
+  const el = $('menu'); el.innerHTML = h; show('menu'); m.sig = menuSig();
+  el.querySelectorAll('button').forEach(b => b.onclick = () => pick(b.dataset.act));
+}
+function pick(id) {
+  const m = G.menu; if (!m) return; const a = m.a;
+  if (id === '__intimate') { m.sub = 'intimate'; m.log = ''; return renderMenu(); }
+  if (id === '__back') { m.sub = 'main'; return renderMenu(); }
+  if (m.sub === 'intimate') { const it = G.cfg.intimate.find(x => x.id === id); if (it && !intimateWhy(it, a)) { closeMenu(); startPair(a, it); } return; }
+  const act = G.cfg.social.find(x => x.id === id); if (!act) return;
+  const r = Soc.runAction(act, a.st, G.save, a.npc.personality, G.cfg, G.save.gameTime, rng, a.name, LUCK);
+  if (!r.ok) { m.log = 'Not available: ' + r.blocked; m.logCls = 'bad'; return renderMenu(); }
+  m.log = r.text + ' <b>(' + (r.dCharm >= 0 ? '+' : '') + r.dCharm + ' charm)</b>' + (r.win ? '' : ' <i>Failed (' + Math.round(r.chance * 100) + '% chance)</i>') + (r.crossed ? '<br>💖 <b>Intimate options unlocked!</b>' : ''); m.logCls = r.win ? 'ok' : 'bad';
+  a.lastResult = { id, win: r.win, dCharm: r.dCharm };
+  a.playOnce(act.anim?.B || ['agree'], r.win ? (act.id === 'flirt' ? 'smirk' : 'smile') : 'neutral'); G.player.playOnce(act.anim?.A || ['agree'], r.win ? 'smile' : 'neutral');
+  persist(); updateHud(); renderMenu();
+}
+// refresh cooldown/lock labels only when something changed (re-rendering every tick would reset hover/clicks)
+function menuSig() { const m = G.menu, st = m.a.st; return [m.sub, Math.floor(st.charm), Math.floor(st.mood), G.save.gifts, ...G.cfg.social.map(a => Soc.blockReason(a, st, G.save, G.save.gameTime) || ''), ...G.cfg.intimate.map(i => intimateWhy(i, m.a) || '')].join('|'); }
+setInterval(() => { if (G.menu && G.running && !G.paused && menuSig() !== G.menu.sig) renderMenu(); }, 400);
+
+// ---------- pair (intimate / placeholder) animations ----------
+function startPair(npc, it) {
+  const P = G.player, off = it.offset || { forward: 0.8, right: 0, yawDeg: 180 };
+  const h = Math.atan2(npc.x - P.x, npc.z - P.z); const f = [Math.sin(h), Math.cos(h)], r = [-Math.cos(h), Math.sin(h)];
+  let bx = P.x + f[0] * off.forward + r[0] * off.right, bz = P.z + f[1] * off.forward + r[1] * off.right;
+  let ax = P.x, az = P.z;
+  if (off.meet) {   // same-direction pair (Romance pack): both walk to the middle, A in front, B 'off.forward' (negative = behind) relative to A
+    const mx = (P.x + npc.x) / 2, mz = (P.z + npc.z) / 2; ax = mx - f[0] * off.forward / 2; az = mz - f[1] * off.forward / 2; bx = mx + f[0] * off.forward / 2; bz = mz + f[1] * off.forward / 2;
+    [ax, az] = world.collide(ax, az, 0.2);
+  }
+  [bx, bz] = world.collide(bx, bz, 0.2);
+  P.lock = { x: ax, z: az, heading: h, t: 0 }; npc.lock = { x: bx, z: bz, heading: h + THREE.MathUtils.degToRad(off.yawDeg ?? 180), t: 0 };
+  const pa = P.ch.play(it.A, { loop: true, fade: 0.35, restart: true }), pb = npc.ch.play(it.B, { loop: true, fade: 0.35, restart: true });
+  if (it.faceA) P.ch.setExpression(it.faceA, 600); if (it.faceB) npc.ch.setExpression(it.faceB, 600);
+  P.anim = npc.anim = { until: 1e9 }; G.pair = { npc, it, clipA: pa, clipB: pb, t0: G.clock };
+  $('pairbar').innerHTML = '<b>' + it.icon + ' ' + it.label + '</b> with ' + npc.name + (it.placeholder ? '<small>PLACEHOLDER – ' + (it.placeholderNote || 'stand-in clips') + ' (A: ' + pa + ' / B: ' + pb + ')</small>' : '') + '<small>Press E or Esc to stop</small>';
+  show('pairbar'); hide('prompt'); G.keys.clear();
+}
+// Props a pose needs (Sitting_Cowgirl: the role-2 partner sits on a ~0.6 m high stool the pack's animation assumes). Placed under the sitter's pelvis once the pose is settled.
+let pairProp = null;
+function removePairProp() { if (!pairProp) return; scene.remove(pairProp); pairProp.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); pairProp = null; }
+function updatePairProp() {
+  const p = G.pair; if (!p || !p.it.prop || pairProp || p.propDone) return;
+  const sitter = p.it.prop.sitter === 'A' ? G.player : p.npc; if (G.player.lock?.t < 1 || p.npc.lock?.t < 1 || !sitter.ch.cur || sitter.ch.cur.getEffectiveWeight() < 0.99) return;
+  p.propDone = true; sitter.ch.root.updateMatrixWorld(true);
+  const hp = sitter.ch.roles.hips.getWorldPosition(new THREE.Vector3()), gy = groundY(hp.x, hp.z), top = THREE.MathUtils.clamp(hp.y - 0.12 * (sitter.ch.measuredHeight / 1.75), gy + 0.3, gy + 0.9);
+  const g = new THREE.Group(), wood = new THREE.MeshStandardMaterial({ color: 0x5a3b26, roughness: 0.6, metalness: 0.05 }), cushion = new THREE.MeshStandardMaterial({ color: 0x8a2a3a, roughness: 0.55 });
+  const H = top - gy, seat = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.06, 28), cushion); seat.position.y = H - 0.03;
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, H - 0.06, 12), wood); pole.position.y = (H - 0.06) / 2 + 0.015;
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.23, 0.03, 24), wood); base.position.y = 0.015;
+  for (const m of [seat, pole, base]) { m.castShadow = true; m.receiveShadow = true; g.add(m); }
+  g.position.set(hp.x, gy, hp.z); scene.add(g); pairProp = g;
+}
+function stopPair() {
+  removePairProp(); const p = G.pair; if (!p) return; for (const a of [G.player, p.npc]) { a.lock = null; a.anim = null; a.ch.setExpression('neutral', 0.01); } p.npc.timer = 2; p.npc.state = 'idle'; G.pair = null; hide('pairbar');
+  p.npc.st.mood = Math.min(100, p.npc.st.mood + 6); persist();
+}
+function lockStep(a, h) { const l = a.lock; l.t = Math.min(1, l.t + h / 0.6); const k = l.t * l.t * (3 - 2 * l.t), s = Math.min(1, 6 * h);
+  a.x += (l.x - a.x) * Math.min(1, s * (0.4 + k)); a.z += (l.z - a.z) * Math.min(1, s * (0.4 + k)); a.heading += wrapA(l.heading - a.heading) * Math.min(1, 8 * h); a.speed = 0; a.sync(); }
+
+// ---------- emotes ----------
+// Intimate-only clips must never show up as emotes: clips listed by intimate items (A/B) are hidden unless they are also a
+// locomotion clip, a social-action clip, a clip in some character's curated emote list, or the character's own clip. lotus_* is always hidden.
+function intimateOnlyClip(ch, n) {
+  const k = x => String(x).toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (/^(lotus|rp)/.test(k(n))) return true;   // lotus_* and the Romance pack's rp_* clips are intimate-only
+  const cfg = G.cfg; if (!cfg) return false;
+  const used = new Set(); for (const it of cfg.intimate || []) for (const side of ['A', 'B']) for (const c of it[side] || []) used.add(k(c));
+  if (!used.has(k(n))) return false;
+  const shared = new Set(['idle', 'walk', 'run']);
+  for (const a of cfg.social || []) for (const side of ['A', 'B']) for (const c of a.anim?.[side] || []) shared.add(k(c));
+  for (const d of [...(G.roster?.characters || []), ...G.extraDefs]) for (const e of d.emotes || []) shared.add(k(e.clip));
+  if (shared.has(k(n))) return false;
+  if (!ch.retargeted?.some(r => k(r.split(':')[0]) === k(n)) && !(G.library?.sources || []).some(s => Object.keys(s.clips).some(c => k(c) === k(n)))) return false;   // own clips of a character stay available
+  return true;
+}
+function emoteList(ch) {
+  const ok = e => ch.has(e.clip) && !intimateOnlyClip(ch, e.clip);
+  if (ch.def.emotes) return ch.def.emotes.filter(ok);
+  return [...ch.clips.keys()].filter(n => !['idle', 'walk', 'run'].includes(n)).map(n => ({ label: n, clip: n })).filter(ok);
+}
+function intimateWhy(it, npc) { return Soc.intimateBlock(it, npc.st, G.cfg, { player: G.player.ch.def, npc: npc.ch.def }); }
+function openEmotes() {
+  const list = emoteList(G.player.ch); if (!list.length) { toast('No emotes for this character'); return; }
+  let h = '<h3>Emotes</h3>'; list.forEach((e, i) => { h += '<button class="mbtn" data-n="' + (i + 1) + '" data-i="' + i + '"><span><span class="n">' + (i + 1) + '</span>' + e.label + '</span></button>'; });
+  h += '<button class="mbtn" data-n="' + (list.length + 1) + '" data-i="-1"><span><span class="n">' + (list.length + 1) + '</span>Stop</span></button><div class="dim">Moving also stops an emote</div>';
+  const el = $('emotes'); el.innerHTML = h; show('emotes');
+  el.querySelectorAll('button').forEach(b => b.onclick = () => { const i = +b.dataset.i; hide('emotes'); if (i < 0) return stopEmote(); const e = list[i]; const P = G.player; P.ch.play(e.clip, { loop: true, fade: 0.4, restart: true }); P.anim = { until: 1e9 }; G.emote = e; if (e.face) P.ch.setExpression(e.face, 600); });
+}
+function stopEmote() { if (!G.emote) return; G.emote = null; G.player.anim = null; G.player.ch.setExpression('neutral', 0.01); }
+
+// ---------- simulation (fixed 120 Hz) ----------
+function stepFixed(h) {
+  G.clock += h; G.save.gameTime += h; const P = G.player, k = G.keys;
+  // player
+  if (P.lock) lockStep(P, h);
+  else {
+    let ix = 0, iz = 0, analog = 1; if (!G.paused && !G.menu) { if (k.has('KeyW') || k.has('ArrowUp')) iz += 1; if (k.has('KeyS') || k.has('ArrowDown')) iz -= 1; if (k.has('KeyA') || k.has('ArrowLeft')) ix -= 1; if (k.has('KeyD') || k.has('ArrowRight')) ix += 1;
+      if (TC.active && (TC.x || TC.y) && !ix && !iz) { ix = TC.x; iz = TC.y; analog = Math.max(0.45, Math.min(1, Math.hypot(ix, iz))); } }
+    if (ix || iz) {
+      if (G.emote) stopEmote(); if (P.anim && P.anim.until < 1e8) P.anim = null;
+      const l = Math.hypot(ix, iz), fx = -Math.sin(G.cam.yaw), fz = -Math.cos(G.cam.yaw);   // camera forward on the ground
+      const rx = -fz, rz = fx;   // camera right = forward x up
+      const wx = (fx * iz / l - rx * ix / l * -1), wz = (fz * iz / l - rz * ix / l * -1);
+      P.drive(wx, wz, ((k.has('ShiftLeft') || k.has('ShiftRight') || TC.run) ? 4.0 : 1.7) * analog, h);
+    } else { P.drive(0, 0, 0, h); if (G.menu) P.turnTo(G.menu.a.x, G.menu.a.z, h); }
+    P.locomotion();
+  }
+  // NPCs
+  for (const a of G.npcs) {
+    Soc.tickNpc(a.st, a.npc.baseMood || 0, h);
+    if (a.lock) { lockStep(a, h); continue; }
+    if (G.menu && G.menu.a === a) { a.drive(0, 0, 0, h); a.turnTo(P.x, P.z, h); a.locomotion(); continue; }
+    if (a.state === 'idle') { a.drive(0, 0, 0, h); a.timer -= h; if (a.timer <= 0) { const an = Math.random() * 6.28, r = 1.5 + Math.random() * a.npc.radius, tx = a.home[0] + Math.sin(an) * r, tz = a.home[1] + Math.cos(an) * r; if (!world.blocked(tx, tz, 0.4) && groundY(tx, tz) > -0.15) { a.target = [tx, tz]; a.state = 'walk'; a.stuck = 0; } else a.timer = 0.3; } }
+    else { const dx = a.target[0] - a.x, dz = a.target[1] - a.z, d = Math.hypot(dx, dz); a.drive(dx, dz, 1.15, h); a.stuck += a.speed < 0.2 ? h : -a.stuck; if (d < 0.35 || a.stuck > 1.2) { a.state = 'idle'; a.timer = 2 + Math.random() * 5; } }
+    a.locomotion();
+  }
+  // separation
+  const acts = G.actors; for (let i = 0; i < acts.length; i++) for (let j = i + 1; j < acts.length; j++) {
+    const A = acts[i], B = acts[j]; if (A.lock || B.lock) continue; const dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz), m = 0.6;
+    if (d < m && d > 1e-4) { const p = (m - d) / 2, ux = dx / d, uz = dz / d; A.x -= ux * p; A.z -= uz * p; B.x += ux * p; B.z += uz * p; A.sync(); B.sync(); }
+  }
+  for (const a of acts) if (a.ch.springs) a.ch.fixedStep(h);
+}
+
+// ---------- camera ----------
+const _ray = new THREE.Raycaster(), _dir = new THREE.Vector3(), _o = new THREE.Vector3();
+function updateCamera(dt) {
+  const P = G.player, c = G.cam; let tx = P.x, tz = P.z, ty = groundY(P.x, P.z) + 1.35;
+  if (G.pair) { tx = (P.x + G.pair.npc.x) / 2; tz = (P.z + G.pair.npc.z) / 2; ty -= 0.1; } else if (G.menu) { tx = P.x * 0.6 + G.menu.a.x * 0.4; tz = P.z * 0.6 + G.menu.a.z * 0.4; }
+  const k = 1 - Math.exp(-7 * dt); c.t.x += (tx - c.t.x) * k; c.t.y += (ty - c.t.y) * k; c.t.z += (tz - c.t.z) * k;
+  const want = c.dist * (G.pair ? 1.25 : 1), cp = Math.cos(c.pitch);
+  _dir.set(Math.sin(c.yaw) * cp, Math.sin(c.pitch), Math.cos(c.yaw) * cp).normalize();
+  // third-person camera collision: cast from the look target towards the camera; stop short of buildings/props
+  _o.set(tx, ty, tz); _ray.set(_o, _dir); _ray.far = want + 0.3; const hit = _ray.intersectObjects(world.occluders, false)[0];
+  let allowed = hit ? Math.max(0.9, hit.distance - 0.35) : want;
+  c.cur = c.cur === undefined ? allowed : (allowed < c.cur ? allowed : c.cur + (allowed - c.cur) * (1 - Math.exp(-4 * dt)));   // snap in, ease out
+  const dist = c.cur;
+  const px = tx + _dir.x * dist, pz = tz + _dir.z * dist; let py = ty + _dir.y * dist;
+  const floor = Math.max(groundY(px, pz) + 0.35, world.WATER_Y + 0.25); if (py < floor) py = floor;
+  camera.position.set(px, py, pz); camera.lookAt(c.t); G.camHit = !!hit;
+}
+function idleCam() { G.idle = true; }
+
+// ---------- main loop ----------
+let last = performance.now(), acc = 0, fpsAcc = 0, fpsN = 0, wt = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const rawDt = (now - last) / 1000, dt = Math.min(0.1, rawDt); last = now; wt += dt; world.update(dt, wt);
+  qm.tick(Math.min(rawDt, 1), G.running && !G.paused && !document.hidden);   // real frame time, not the clamped sim step
+  TC.setPlaying(G.running);
+  if (!G.running) { camera.position.set(Math.sin(wt * 0.1) * 30, 6, 30 + Math.cos(wt * 0.1) * 10); camera.lookAt(0, 1.5, 0); pipe.setDof(false); world.updateSun(camera.position.clone().setY(0)); pipe.render(dt); return; }
+  fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { G.fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; if (DEBUG) $('hud-fps').textContent = G.fps.toFixed(0) + ' fps'; }
+  if (!G.paused) {
+    acc += dt; let n = 0; while (acc >= H && n < 20) { stepFixed(H); acc -= H; n++; } if (n === 20) acc = 0;
+    for (const a of G.actors) { if (!a.ch.springs) a.ch.frameStep(dt); }
+    if (toastT > 0 && (toastT -= dt) <= 0) hide('toast');
+  }
+  updateCamera(dt); world.updateSun(G.player.pos);
+  for (const a of G.actors) { if (!G.paused) a.ch.guard(); a.ch.faceStep(G.paused ? 0 : dt, camera.position); }
+  // shell spin + prompt
+  for (const m of world.shells) if (m.visible) m.rotation.y += dt * 1.5;
+  const t = G.menu || G.pair || G.paused ? null : nearest(), pr = $('prompt');
+  if (t) { pr.innerHTML = '<kbd>E</kbd> ' + (t.kind === 'npc' ? 'Talk to ' + t.a.name : 'Pick up shell'); show('prompt'); } else hide('prompt');
+  updatePairProp(); updateTags(); pipe.setDof(!!(G.menu || G.pair), G.cam.t); pipe.render(dt);
+  if (G.running && Math.floor(G.save.gameTime) % 5 === 0 && !G.saved5) { G.saved5 = true; persist(); } else if (Math.floor(G.save.gameTime) % 5 !== 0) G.saved5 = false;
+}
+
+// ---------- debug / test hooks ----------
+window.__game = {
+  state: () => ({ running: G.running, paused: G.paused, player: G.player && { id: G.player.id, x: +G.player.x.toFixed(2), z: +G.player.z.toFixed(2), heading: +G.player.heading.toFixed(2), speed: +G.player.speed.toFixed(2), clip: G.player.ch.curName },
+    npcs: G.npcs.map(a => ({ id: a.id, name: a.name, x: +a.x.toFixed(2), z: +a.z.toFixed(2), charm: a.st.charm, mood: Math.round(a.st.mood), clip: a.ch.curName, lock: !!a.lock })),
+    menu: G.menu ? G.menu.a.id : null, cam: { x: +camera.position.x.toFixed(2), y: +camera.position.y.toFixed(2), z: +camera.position.z.toFixed(2), dist: +(G.cam.cur ?? 0).toFixed(2), want: G.cam.dist, hit: !!G.camHit }, pair: G.pair ? G.pair.it.id : null, gifts: G.save.gifts, fps: +G.fps.toFixed(1), gameTime: +G.save.gameTime.toFixed(1), quality: qm.info(), touchUI: TC.visible }),
+  quality: () => qm.info(),
+  jiggle: () => { const s = G.player?.ch.springs; if (!s) return null; return { n: s.springs.length, strength: s.strength, bones: s.springs.map(b => ({ n: b.bone.name, swing: +b.maxSwing.toFixed(2), dev: +(b.bone.quaternion.angleTo(b.restQ) * 57.2958).toFixed(2) })) }; },
+  resetSwing: () => { for (const b of G.player?.ch.springs?.springs || []) b.maxSwing = 0; },
+  setJiggle: setJiggle,
+  roster: () => G.roster.characters.map(c => c.id),
+  cfg: () => G.cfg,
+};
+if (DEBUG) Object.assign(window.__game, {
+  teleport: (x, z, heading) => { const P = G.player; P.x = x; P.z = z; if (heading !== undefined) P.heading = heading; P.sync(); P.ch.root.updateMatrixWorld(true); P.ch.springs?.reset(); G.cam.t.set(x, groundY(x, z) + 1.35, z); G.cam.cur = undefined; },
+  npcTo: (id, x, z) => { const a = G.npcs.find(n => n.id === id); a.x = x; a.z = z; a.state = 'idle'; a.timer = 60; a.sync(); },
+  setCharm: (id, v) => { const a = G.npcs.find(n => n.id === id); a.st.charm = v; persist(); },
+  setCam: (yaw, pitch, dist) => { Object.assign(G.cam, { yaw, pitch, dist }); },
+  playerClip: (n, opt) => G.player.ch.play(n, opt), get G() { return G; },
+  setQuality: m => { qm.setMode(m); return qm.info(); }, touch: () => ({ active: TC.active, x: TC.x, y: TC.y, run: TC.run, visible: TC.visible }),
+});
+boot().catch(e => { console.error(e); document.body.insertAdjacentHTML('beforeend', '<pre style="position:fixed;top:0;color:#f88;z-index:99">' + e.stack + '</pre>'); });

@@ -1,0 +1,13 @@
+import * as THREE from 'three';
+import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
+import fs from 'fs';
+THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); };
+const buf = fs.readFileSync(process.argv[2]);
+const g = new FBXLoader().parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), '');
+g.updateMatrixWorld(true);
+const bones = []; g.traverse(o => { if (o.isBone) bones.push(o); });
+const meshes = []; g.traverse(o => { if (o.isMesh) meshes.push(o.name + (o.isSkinnedMesh ? '(skinned ' + o.geometry.attributes.position.count + ')' : '')); });
+console.log('bones', bones.length, 'meshes', meshes.join(', '), 'root scale', g.scale.toArray());
+console.log('bone names', bones.map(b => b.name).join(' '));
+console.log('animations', g.animations.length); for (const a of g.animations) console.log(' ', a.name, a.duration.toFixed(3), a.tracks.length);
+fs.writeFileSync('anim-list.json', JSON.stringify(g.animations.map(a => ({ name: a.name, duration: a.duration, tracks: a.tracks.length }))));

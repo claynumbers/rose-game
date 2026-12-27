@@ -1,0 +1,12 @@
+import * as THREE from 'three';
+import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
+import fs from 'fs';
+THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); };
+const buf = fs.readFileSync(process.argv[2]);
+const g = new FBXLoader().parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), '');
+g.updateMatrixWorld(true);
+const P = new THREE.Vector3();
+g.traverse(o => { if (o.isBone || o.type === 'Group' || o.type === 'Object3D') { o.getWorldPosition(P); let d = 0, p = o; while (p.parent) { d++; p = p.parent; } console.log(' '.repeat(d) + o.type[0] + ' ' + o.name + ' [' + P.toArray().map(v => v.toFixed(1)).join(',') + '] s' + o.scale.x.toFixed(2)); } });
+const a = g.animations.find(a => a.name === 'Female_Standing_Lotus_Loop0');
+console.log([...new Set(a.tracks.map(t => t.name.split('.')[0]))].join(' '));
+console.log(a.tracks.filter(t => /position/.test(t.name)).slice(0, 4).map(t => t.name + ' ' + Array.from(t.values.slice(0, 3)).map(v => v.toFixed(2))).join('\n'));

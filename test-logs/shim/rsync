@@ -1,0 +1,14 @@
+#!/bin/bash
+# Temporary rsync stand-in (rsync is missing on the box after the reboot): handles
+#   rsync -az --delete -e "ssh ..." SRC/ user@host:DEST/
+# by streaming a tar over ssh and removing remote files that are not in SRC.
+set -euo pipefail
+delete=0; rsh="ssh"; args=()
+while [ $# -gt 0 ]; do case "$1" in -e) rsh="$2"; shift 2;; --delete) delete=1; shift;; -*) shift;; *) args+=("$1"); shift;; esac; done
+src="${args[0]%/}"; dst="${args[1]}"; host="${dst%%:*}"; dir="${dst#*:}"
+tar -C "$src" -cf - . | $rsh "$host" "mkdir -p '$dir' && tar -C '$dir' -xf -"
+if [ $delete = 1 ]; then
+  (cd "$src" && find . -mindepth 1 | sed 's#^\./##' | sort) > /tmp/rg-local-list.txt
+  $rsh "$host" "cd '$dir' && find . -mindepth 1 | sed 's#^\./##' | sort" > /tmp/rg-remote-list.txt
+  comm -13 /tmp/rg-local-list.txt /tmp/rg-remote-list.txt | while IFS= read -r f; do echo "removing stale: $f"; $rsh "$host" "rm -rf '$dir/$f'"; done
+fi

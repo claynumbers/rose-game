@@ -1,0 +1,280 @@
+{
+  "checks": [
+    {
+      "ok": true,
+      "m": "age gate shown on first load"
+    },
+    {
+      "ok": true,
+      "m": "game not running behind the gate"
+    },
+    {
+      "ok": true,
+      "m": "character select lists roster entries",
+      "extra": [
+        "rose",
+        "michelle",
+        "alex",
+        "marcus",
+        "jade",
+        "nia",
+        "bianca",
+        "chloe",
+        "elena",
+        "fiona"
+      ]
+    },
+    {
+      "ok": true,
+      "m": "Rose selected as player; roster.length-1 NPCs spawned",
+      "extra": [
+        "michelle",
+        "alex",
+        "marcus",
+        "jade",
+        "nia",
+        "bianca",
+        "chloe",
+        "elena",
+        "fiona"
+      ]
+    },
+    {
+      "ok": true,
+      "m": "Rose: library clips retargeted + 13 spring bones built"
+    },
+    {
+      "ok": true,
+      "m": "WASD: player moved",
+      "extra": {
+        "from": [
+          0,
+          12
+        ],
+        "to": [
+          0,
+          13.56
+        ]
+      }
+    },
+    {
+      "ok": true,
+      "m": "walk clip used while moving (or idle after stop)",
+      "extra": "walk"
+    },
+    {
+      "ok": true,
+      "m": "Shift = run clip + faster",
+      "extra": {
+        "clip": "run",
+        "speed": 4
+      }
+    },
+    {
+      "ok": true,
+      "m": "camera sits behind/above the player",
+      "extra": {
+        "cam": {
+          "x": 0.87,
+          "y": 2.06,
+          "z": 10.6,
+          "dist": 3.58,
+          "want": 3.6,
+          "hit": false
+        },
+        "player": [
+          0,
+          14
+        ]
+      }
+    },
+    {
+      "ok": true,
+      "m": "building collision: stopped at the wall instead of walking through (house spans z -15.6..-8.4)",
+      "extra": {
+        "z": -7.91
+      }
+    },
+    {
+      "ok": true,
+      "m": "third-person camera shortens instead of clipping through the house",
+      "extra": {
+        "x": -22,
+        "y": 1.46,
+        "z": -15.85,
+        "dist": 0.96,
+        "want": 3.6,
+        "hit": true
+      }
+    },
+    {
+      "ok": true,
+      "m": "proximity prompt \"Talk to Michelle\""
+    },
+    {
+      "ok": true,
+      "m": "E opens interaction menu"
+    },
+    {
+      "ok": true,
+      "m": "menu shows Talk / Compliment / Flirt / Give gift / Intimate",
+      "extra": [
+        "1💬 Talk 95%",
+        "2🌟 Compliment 71%",
+        "3😄 Tell a joke 61%",
+        "4😉 Flirt needs charm 10",
+        "5🎁 Give gift 95% · 🎁5",
+        "6🔞 Intimate ▸ 🔒 charm 60"
+      ]
+    },
+    {
+      "ok": true,
+      "m": "Intimate submenu locked at charm 0"
+    },
+    {
+      "ok": true,
+      "m": "Flirt locked until charm 10"
+    },
+    {
+      "ok": true,
+      "m": "Talk increases charm",
+      "extra": {
+        "c0": 0,
+        "c1": 4
+      }
+    },
+    {
+      "ok": true,
+      "m": "result text shown"
+    },
+    {
+      "ok": true,
+      "m": "cooldown disables Talk"
+    },
+    {
+      "ok": true,
+      "m": "gift consumed from inventory",
+      "extra": 4
+    },
+    {
+      "ok": true,
+      "m": "still locked at charm 55"
+    },
+    {
+      "ok": true,
+      "m": "Compliment pushes charm over threshold 60",
+      "extra": 63
+    },
+    {
+      "ok": true,
+      "m": "unlock message shown"
+    },
+    {
+      "ok": true,
+      "m": "Intimate submenu now enabled"
+    },
+    {
+      "ok": true,
+      "m": "Intimate submenu lists registry entries, labelled PLACEHOLDER",
+      "extra": [
+        "1🤗 HugPLACEHOLDER",
+        "2🚶 Walk togetherPLACEHOLDER",
+        "3💃 Dance togetherPLACEHOLDER needs charm 65",
+        "4🔥 Dance-offPLACEHOLDER needs charm 70",
+        "5💞 Lotus (standing) needs charm 75",
+        "6💞 Lotus (standing) – swapped roles needs charm 75",
+        "7💞 Lotus (crouching) needs charm 80",
+        "8💞 Lotus (crouching) – swapped roles needs charm 80",
+        "9💞 Lotus (crouching, alt) needs charm 80",
+        "10💞 Lotus (crouching, alt) – swapped roles needs charm 80",
+        "11💞 Lotus (lying) needs charm 80",
+        "12💞 Lotus (lying) – swapped roles needs charm 80",
+        "13💕 Spooning (crouching) needs charm 75",
+        "14💕 Spooning (crouching) – swapped roles needs charm 75",
+        "15💕 Spooning (lying) needs charm 70",
+        "16💕 Spooning (lying) – swapped roles needs charm 70",
+        "17💕 Spooning (lying, alt) needs charm 70",
+        "18💕 Spooning (lying, alt) – swapped roles needs charm 70",
+        "19🔥 Cowgirl (lying) needs charm 85",
+        "20🔥 Cowgirl (lying) – swapped roles needs charm 85",
+        "21🔥 Cowgirl (sitting) needs charm 85",
+        "22🔥 Cowgirl (sitting) – swapped roles needs charm 85",
+        "23🔥 Reverse cowgirl (lying) needs charm 85",
+        "24🔥 Reverse cowgirl (lying) – swapped roles needs charm 85",
+        "25◂ Back"
+      ]
+    },
+    {
+      "ok": true,
+      "m": "per-interaction charm tiers: Hug open at 60, Dance together still locked (needs 65)"
+    },
+    {
+      "ok": true,
+      "m": "paired placeholder animation: Rose plays her own \"salsa\", Michelle plays retargeted \"dance_samba\"",
+      "extra": {
+        "player": "salsa",
+        "npc": "dance_samba"
+      }
+    },
+    {
+      "ok": true,
+      "m": "pairing offset applied (1.1 m face to face)",
+      "extra": 1.32
+    },
+    {
+      "ok": true,
+      "m": "on-screen label marks it PLACEHOLDER"
+    },
+    {
+      "ok": true,
+      "m": "E stops the paired animation"
+    },
+    {
+      "ok": true,
+      "m": "T emote menu plays Rose dance clip (belly)",
+      "extra": "belly"
+    },
+    {
+      "ok": true,
+      "m": "moving cancels the emote",
+      "extra": "walk"
+    },
+    {
+      "ok": true,
+      "m": "jiggle springs visibly run: bust/glute bones deviate while running, far less standing, zero when strength=0 (deg)",
+      "extra": {
+        "standingMax": 14.82,
+        "runningMax": 24.09,
+        "runningMean": 22.73,
+        "runningSpringsOffMax": 0
+      }
+    },
+    {
+      "ok": true,
+      "m": "age confirmation remembered after reload"
+    },
+    {
+      "ok": true,
+      "m": "charm + gifts saved in localStorage and restored",
+      "extra": {
+        "charm": 70,
+        "gifts": 4
+      }
+    },
+    {
+      "ok": true,
+      "m": "no console errors / page errors during the whole run",
+      "extra": []
+    }
+  ],
+  "notes": {
+    "loadMs": 21602,
+    "jiggleDeg": {
+      "standingMax": 14.82,
+      "runningMax": 24.09,
+      "runningMean": 22.73,
+      "runningSpringsOffMax": 0
+    }
+  },
+  "fails": 0
+}

@@ -1,0 +1,42 @@
+PASS veronica player q=low: cloth attached (sleeve config found in the model)
+veronica player q=low {"enabled":false,"level":0,"it":4,"chains":16,"bones":48,"links":48,"colliders":9,"dev":0,"nan":false,"steps":72,"ms":0,"maxDev":0}
+PASS veronica player q=low: cloth OFF on this tier  [false,0,4]
+PASS veronica player q=low: 16 sleeve chains + >=9 collider capsules  [16,9,48]
+PASS veronica player q=low: no NaN in sleeve bones
+PASS veronica player q=low: sleeves stay at rest pose (cloth off, 72 step() calls ignored)  0
+PASS veronica player q=low: no console errors  []
+PASS veronica player q=medium: cloth attached (sleeve config found in the model)
+veronica player q=medium {"enabled":true,"level":0.5,"it":2,"chains":16,"bones":48,"links":48,"colliders":9,"dev":84.4,"nan":false,"steps":36,"ms":0.4278,"maxDev":87.9}
+PASS veronica player q=medium: cloth reduced on this tier  [true,0.5,2]
+PASS veronica player q=medium: 16 sleeve chains + >=9 collider capsules  [16,9,48]
+PASS veronica player q=medium: no NaN in sleeve bones
+PASS veronica player q=medium: sleeves move during a dance (max deviation from rest 87.9 deg)  87.9
+PASS veronica player q=medium: cloth step cost 0.4278 ms per 120 Hz step (36 steps)  0.4278
+PASS veronica player q=medium: no console errors  []
+PASS veronica player q=high: cloth attached (sleeve config found in the model)
+veronica player q=high {"enabled":true,"level":1,"it":4,"chains":16,"bones":48,"links":48,"colliders":9,"dev":89.1,"nan":false,"steps":36,"ms":0.3833,"maxDev":89.1}
+PASS veronica player q=high: cloth full on this tier  [true,1,4]
+PASS veronica player q=high: 16 sleeve chains + >=9 collider capsules  [16,9,48]
+PASS veronica player q=high: no NaN in sleeve bones
+PASS veronica player q=high: sleeves move during a dance (max deviation from rest 89.1 deg)  89.1
+PASS veronica player q=high: cloth step cost 0.3833 ms per 120 Hz step (36 steps)  0.3833
+PASS veronica player q=high: switching to low turns cloth off and restores rest pose  [false,0]
+PASS veronica player q=high: switching to medium = reduced cloth  [true,0.5,2]
+PASS veronica player q=high: switching back to high = full cloth  [true,1,4]
+PASS veronica player q=high: no console errors  []
+PASS veronica NPC q=ultra: cloth attached (sleeve config found in the model)
+veronica NPC q=ultra {"enabled":true,"level":1,"it":4,"chains":16,"bones":48,"links":48,"colliders":9,"dev":84.6,"nan":false,"steps":12,"ms":0.4667,"maxDev":84.6}
+PASS veronica NPC q=ultra: cloth full on this tier  [true,1,4]
+PASS veronica NPC q=ultra: 16 sleeve chains + >=9 collider capsules  [16,9,48]
+PASS veronica NPC q=ultra: no NaN in sleeve bones
+PASS veronica NPC q=ultra: sleeves move during a dance (max deviation from rest 84.6 deg)  84.6
+PASS veronica NPC q=ultra: cloth step cost 0.4667 ms per 120 Hz step (12 steps)  0.4667
+PASS veronica NPC q=ultra: no console errors  []
+PASS veronica NPC q=low: cloth attached (sleeve config found in the model)
+veronica NPC q=low {"enabled":false,"level":0,"it":4,"chains":16,"bones":48,"links":48,"colliders":9,"dev":0,"nan":false,"steps":60,"ms":0,"maxDev":0}
+PASS veronica NPC q=low: cloth OFF on this tier  [false,0,4]
+PASS veronica NPC q=low: 16 sleeve chains + >=9 collider capsules  [16,9,48]
+PASS veronica NPC q=low: no NaN in sleeve bones
+PASS veronica NPC q=low: sleeves stay at rest pose (cloth off, 60 step() calls ignored)  0
+PASS veronica NPC q=low: no console errors  []
+ALL PASS

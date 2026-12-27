@@ -1,0 +1,13 @@
+import * as THREE from 'three';
+import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import fs from 'fs';
+import { detectRoles } from '/workspace/rose-game/src/retarget.js';
+THREE.TextureLoader.prototype.load = function(){ return new THREE.Texture(); };
+const presets = JSON.parse(fs.readFileSync('/workspace/rose-game/public/data/bonemap-presets.json'));
+const buf = fs.readFileSync('/workspace/rose-game/vendor-src/masterpuppet/anima/Anima/Anima_Unity.fbx');
+const g = new FBXLoader().parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset+buf.byteLength), '');
+const roles = detectRoles(g, presets);
+console.log('Anima FBX roles:', Object.entries(roles).map(([r,b])=>r+'='+b.name).join(' '));
+const need=['hips','spine','spine1','spine2','neck','head','L.shoulder','L.arm','L.forearm','L.hand','R.arm','L.upleg','L.leg','L.foot','L.toe','R.upleg','R.leg','R.foot','R.toe'];
+console.log('missing:', need.filter(n=>!roles[n]));

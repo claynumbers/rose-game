@@ -1,0 +1,13 @@
+=== nia-check start 20:25:03
+=== nia-check exit 1 20:25:49
+=== roster start 20:25:49
+=== roster exit 1 20:27:43
+=== anim-health start 20:27:43
+=== anim-health exit 1 20:55:15
+=== guard-check start 20:55:15
+=== guard-check exit 0 20:59:45
+=== lotus-check start 20:59:45
+=== lotus-check exit 0 21:16:46
+=== play start 21:16:46
+=== play exit 1 21:16:46
+SUITE_DONE

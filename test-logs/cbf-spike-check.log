@@ -1,0 +1,19 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.waitForSelector: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#age-yes') to be visible
+    63 × locator resolved to hidden <button id="age-yes" class="primary">I am 18 or older – Enter</button>
+
+    at startAs (/workspace/rose-game/e2e/lib.mjs:12:41)
+    at async file:///workspace/rose-game/e2e/spike-check.mjs:3:1 {
+  log: [
+    "  - waiting for locator('#age-yes') to be visible",
+    '    63 × locator resolved to hidden <button id="age-yes" class="primary">I am 18 or older – Enter</button>'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

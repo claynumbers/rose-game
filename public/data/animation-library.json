@@ -1,0 +1,54 @@
+{
+  "_readme": "Shared clips retargeted at load onto any character that has retarget.fromLibrary=true and lacks a clip with that logical name. 'facing' = the direction the source model faces in its own space.",
+  "sources": [
+    {
+      "url": "/models/Xbot.glb",
+      "facing": "+Z",
+      "clips": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "agree": "agree",
+        "headshake": "headShake",
+        "sad_pose": "sad_pose",
+        "sneak": "sneak_pose"
+      }
+    },
+    {
+      "url": "/models/Michelle.glb",
+      "facing": "+Z",
+      "clips": {
+        "dance_samba": "SambaDance"
+      }
+    },
+    {
+      "url": "/animations/masterpuppet-romance.glb",
+      "facing": "+Z",
+      "ground": true,
+      "lazyClips": "^rp_",
+      "_note": "MasterPuppet \"Unity Sex Animation: Romance Pack\" (paired 0.5 s loops on the pack's own Unity humanoid rig, rebuilt from Tpose.fbx by vendor-src/masterpuppet/romance-work/build_romance_glb.mjs); see CREDITS.md. Female_* = role 1 clips, Male_* = role 2 clips (not tied to gender). ground=true: the retargeter keeps the source ground contact (lying/sitting poses sit on the floor). lazyClips: retargeted on first use.",
+      "clips": {
+        "lotus_female": "Female_Standing_Lotus_Loop0",
+        "lotus_male": "Male_Standing_Lotus_Loop0",
+        "rp_crouch_lotus_r1": "Female_Crouching_Lotus_Loop0",
+        "rp_crouch_lotus_r2": "Male_Crouching_Lotus_Loop0",
+        "rp_crouch_lotus2_r1": "Female_Crouching_Lotus_Loop1",
+        "rp_crouch_lotus2_r2": "Male_Crouching_Lotus_Loop1",
+        "rp_rest_lotus_r1": "Female_Resting_Lotus_Loop0",
+        "rp_rest_lotus_r2": "Male_Resting_Lotus_Loop0",
+        "rp_crouch_spoon_r1": "Female_Crouching_Spooning_Loop0",
+        "rp_crouch_spoon_r2": "Male_Crouching_Spooning_Loop0",
+        "rp_rest_spoon_r1": "Female_Resting_Spooning_Loop0",
+        "rp_rest_spoon_r2": "Male_Resting_Spooning_Loop0",
+        "rp_rest_spoon2_r1": "Female_Resting_Spooning_Loop1",
+        "rp_rest_spoon2_r2": "Male_Resting_Spooning_Loop1",
+        "rp_cowgirl_r1": "Female_Resting_Cowgirl_Loop0",
+        "rp_cowgirl_r2": "Male_Resting_Cowgirl_Loop0",
+        "rp_sit_cowgirl_r1": "Female_Sitting_Cowgirl_Loop0",
+        "rp_sit_cowgirl_r2": "Male_Sitting_Cowgirl_Loop0",
+        "rp_rev_cowgirl_r1": "Female_Resting_ReverseCowgirl_Loop0",
+        "rp_rev_cowgirl_r2": "Male_Resting_ReverseCowgirl_Loop0"
+      }
+    }
+  ]
+}

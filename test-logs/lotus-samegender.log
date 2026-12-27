@@ -1,0 +1,12 @@
+intimate labels: [
+  '1🤗 HugPLACEHOLDER',
+  '2🚶 Walk togetherPLACEHOLDER',
+  '3💃 Dance togetherPLACEHOLDER',
+  '4🔥 Dance-offPLACEHOLDER',
+  '5💞 Lotus (standing)',
+  '6💞 Lotus (standing) – swapped roles',
+  '7◂ Back'
+]
+{"pair":"lotus","clipA":"lotus_female","clipB":"lotus_male","A":[{"clip":"idle","w":0},{"clip":"lotus_female","w":1}],"B":[{"clip":"idle","w":0},{"clip":"lotus_male","w":1}],"cur":["lotus_female","lotus_male"],"dist":0.036,"recoveries":[0,0]}
+errors 0 []
+EXIT 0

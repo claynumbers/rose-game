@@ -1,0 +1,20 @@
+// Screenshot of Character A (Nia). BASE/HOSTED via env. Usage: node e2e/char-a-shot.mjs [out.png]
+import { chromium } from 'playwright-core';
+import { sleep } from './lib.mjs';
+const URL = process.env.HOSTED_URL || process.env.BASE || 'http://127.0.0.1:5173/';
+const OUT = process.argv[2] || '/workspace/rose-game/media/aaa/char-a.png';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...(process.env.HOSTED_URL ? { httpCredentials: { username: 'player', password: process.env.GAME_PASSWORD } } : {}) });
+const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+await page.goto(URL + '?debug=1&q=high'); await page.waitForSelector('#age-yes', { state: 'visible', timeout: 60000 }); await page.click('#age-yes');
+await page.waitForSelector('.card[data-id=nia]'); await page.click('.card[data-id=nia]');
+await page.waitForFunction(() => window.__game.state().running, null, { timeout: 180000 });
+const G = (fn, ...a) => page.evaluate(([fn, a]) => window.__game[fn](...a), [fn, a]);
+await G('teleport', 0, 14, Math.PI); await page.addStyleTag({ content: '#hud,#hint,.tag,.nametag,#prompt,#toast{opacity:0!important}' });
+await G('setCam', Math.PI + 0.35, 0.1, 2.4); await sleep(2500);
+await page.evaluate(() => { const ch = window.__game.G.player.ch; ch.setExpression('smile', 60); ch.face.autoBlink = false; });
+await sleep(1500); await page.screenshot({ path: OUT });
+await G('setCam', Math.PI + 0.2, 0.02, 0.9); await sleep(1500); await page.screenshot({ path: OUT.replace(/\.png$/, '-face.png') });
+await page.keyboard.press('KeyT'); await page.waitForSelector('#emotes', { state: 'visible' }); await page.click('#emotes button[data-n="2"]'); await G('setCam', Math.PI + 0.6, 0.12, 2.6); await sleep(3500);
+await page.screenshot({ path: OUT.replace(/\.png$/, '-dance.png') });
+console.log('errors', errors.length, errors.slice(0, 3)); await browser.close();

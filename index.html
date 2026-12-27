@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:,">
+<title>Rose Island (18+ prototype)</title>
+<link rel="stylesheet" href="/src/style.css">
+</head><body>
+<div id="app"></div>
+<div id="tags"></div>
+
+<div id="hud" class="hidden">
+  <div id="hud-top"><b id="hud-name"></b> <span id="hud-gifts" title="Gifts">🎁 0</span> <span id="hud-shells" title="Shells on the beach">🐚 0/8</span> <span id="hud-fps"></span></div>
+  <div id="hud-help">WASD move · Shift run · drag mouse to look · wheel zoom · E interact · T emotes · Esc menu</div>
+</div>
+<div id="prompt" class="hidden"></div>
+<div id="toast" class="hidden"></div>
+
+<div id="menu" class="panel hidden"></div>
+<div id="emotes" class="panel hidden"></div>
+<div id="pairbar" class="hidden"></div>
+<div id="pause" class="overlay hidden"><div class="panel center">
+  <h2>Paused</h2>
+  <button data-act="resume">Resume</button>
+  <button data-act="change">Change character</button>
+  <button data-act="jiggle">Jiggle: on</button>
+  <button data-act="quality">Graphics: Auto</button>
+  <button data-act="reset">Reset save</button>
+  <p class="dim">WASD move · Shift run · drag = look · wheel = zoom<br>E interact / stop · T emotes · 1-9 pick menu item · Esc close<br>Touch: left thumb = move · drag right side = look · pinch = zoom</p>
+</div></div>
+
+<div id="agegate" class="overlay hidden"><div class="panel center wide">
+  <h1>Adults only (18+)</h1>
+  <p>This game contains mature, sexual themes and is intended for adults. All characters depicted are adults.<br>By entering you confirm that you are at least 18 years old and that it is legal for you to view this content where you live.</p>
+  <button id="age-yes" class="primary">I am 18 or older – Enter</button>
+  <button id="age-no">Leave</button>
+</div></div>
+
+<div id="select" class="overlay hidden"><div class="panel center wide">
+  <h1>Choose your character</h1>
+  <div id="cards"></div>
+  <p class="dim">Drop a rigged <b>.glb</b> or <b>.fbx</b> anywhere on this page (or <label class="link">pick a file<input id="file" type="file" accept=".glb,.gltf,.fbx" hidden></label>) to play as your own character.</p>
+</div></div>
+
+<div id="loading" class="overlay hidden"><div class="panel center"><h2 id="load-title">Loading…</h2><div class="bar big"><i id="load-bar"></i></div><p id="load-msg" class="dim"></p></div></div>
+<div id="dropzone" class="overlay hidden"><div class="panel center"><h2>Drop to load your character</h2></div></div>
+<script type="module" src="/src/game.js"></script>
+</body></html>

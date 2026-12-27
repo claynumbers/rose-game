@@ -1,0 +1,96 @@
+{
+  "_readme": "Humanoid role detection. Bone names are normalised (lower-case, 'mixamorig:' prefix and non-alphanumerics removed). Sided roles try <side><alias> and <alias><side> for side words left/l and right/r. Override anything per character with retarget.boneMap in roster.json (role -> exact bone name). Auto-Rig-Pro style names used by the MasterPuppet FBX packs (rootx, spine_01x, arm_stretchl, thigh_stretchl, legstretchl, toes_01l ...) are covered by the extra aliases.",
+  "center": {
+    "hips": [
+      "hips",
+      "hip",
+      "pelvis",
+      "rootx"
+    ],
+    "spine": [
+      "spine",
+      "spine0",
+      "waist",
+      "abdomen",
+      "spine01x"
+    ],
+    "spine1": [
+      "spine1",
+      "spine01",
+      "chest",
+      "spine02x"
+    ],
+    "spine2": [
+      "spine2",
+      "spine02",
+      "upperchest",
+      "chest2",
+      "spine03x"
+    ],
+    "neck": [
+      "neck",
+      "neck1",
+      "neckx"
+    ],
+    "head": [
+      "head",
+      "headx"
+    ]
+  },
+  "sided": {
+    "shoulder": [
+      "shoulder",
+      "clavicle"
+    ],
+    "arm": [
+      "arm",
+      "upperarm",
+      "armupper",
+      "armstretch"
+    ],
+    "forearm": [
+      "forearm",
+      "lowerarm",
+      "armlower",
+      "forearmstretch"
+    ],
+    "hand": [
+      "hand"
+    ],
+    "upleg": [
+      "upleg",
+      "thigh",
+      "upperleg",
+      "legupper",
+      "thighstretch"
+    ],
+    "leg": [
+      "leg",
+      "calf",
+      "shin",
+      "lowerleg",
+      "leglower",
+      "legstretch"
+    ],
+    "foot": [
+      "foot"
+    ],
+    "toe": [
+      "toebase",
+      "toe",
+      "toes",
+      "ball",
+      "toes01"
+    ]
+  },
+  "sideWords": {
+    "L": [
+      "left",
+      "l"
+    ],
+    "R": [
+      "right",
+      "r"
+    ]
+  }
+}

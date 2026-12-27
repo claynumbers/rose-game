@@ -1,0 +1,7 @@
+Note: The animations may need to be adjusted for Unreal Engine use, Anima is not the orignal model the animations were made with so if you see clipping that's probably why the animations should still work fine on a different model with some adjusting if needed.
+
+Set the male character model to -0.3 on the foward axis to get the correct distance for the paired animations, because all male animations were made at -0.3 on the foward axis.
+If -0.3 is a little off for your model, feel free to modify the distance.
+I recommend editing the animations IK's if the model's limbs are off.
+
+Rotate Anima 90° for Blender use

@@ -1,0 +1,5 @@
+Note: The animations may need to be adjusted for Unreal Engine use. 
+
+Set the male character model to -0.3 on the foward axis to get the correct distance for the paired animations, because all male animations were made at -0.3 on the foward axis.
+If -0.3 is a little off for your model, feel free to modify the distance.
+I recommend editing the animations IK's if the model's limbs are off.

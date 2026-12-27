@@ -1,0 +1,13 @@
+PASS rose q=high: Veronica not in character select  ["rose","michelle","alex","marcus","jade","nia","bianca","chloe","elena","fiona"]
+PASS rose q=high: Veronica not spawned  ["rose","michelle","alex","marcus","jade","nia","bianca","chloe","elena","fiona"]
+PASS rose q=high: no actor has cloth attached  [["rose",false],["michelle",false],["alex",false],["marcus",false],["jade",false],["nia",false],["bianca",false],["chloe",false],["elena",false],["fiona",false]]
+PASS rose q=high: no console errors after quality switches  []
+PASS fiona q=low: Veronica not in character select  ["rose","michelle","alex","marcus","jade","nia","bianca","chloe","elena","fiona"]
+PASS fiona q=low: Veronica not spawned  ["fiona","rose","michelle","alex","marcus","jade","nia","bianca","chloe","elena"]
+PASS fiona q=low: no actor has cloth attached  [["fiona",false],["rose",false],["michelle",false],["alex",false],["marcus",false],["jade",false],["nia",false],["bianca",false],["chloe",false],["elena",false]]
+PASS fiona q=low: no console errors after quality switches  []
+PASS bianca q=medium: Veronica not in character select  ["rose","michelle","alex","marcus","jade","nia","bianca","chloe","elena","fiona"]
+PASS bianca q=medium: Veronica not spawned  ["bianca","rose","michelle","alex","marcus","jade","nia","chloe","elena","fiona"]
+PASS bianca q=medium: no actor has cloth attached  [["bianca",false],["rose",false],["michelle",false],["alex",false],["marcus",false],["jade",false],["nia",false],["chloe",false],["elena",false],["fiona",false]]
+PASS bianca q=medium: no console errors after quality switches  []
+ALL PASS

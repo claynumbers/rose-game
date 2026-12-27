@@ -1,0 +1,73 @@
+
+=== player rose ===
+PASS every clip on every rig drives the skeleton (weight>0.5)  [57 clip/rig combos]  []
+PASS no clip is a flat bind-pose clip (mean bone rotation vs rest > 1.5deg)  []
+PASS missing clip falls back to idle with weight  [["rose","idle",1],["michelle","idle",1],["alex","idle",1],["marcus","Idle",1],["jade","idle",1]]
+PASS restarting the same clip keeps its weight (no fade-to-bind-pose)  [["rose",1,1],["michelle",1,1],["alex",1,1],["marcus",1,1],["jade",1,1]]
+npcs [ 'michelle', 'alex', 'marcus', 'jade' ]
+state before emotes {"menu":null,"pair":null,"paused":false}
+PASS player has an emote list without a TPose entry  {"emoteCount":7,"labels":[]}
+samples 4025 min weight {"rose":1,"michelle":1,"alex":1,"marcus":1,"jade":1} recoveries {"rose":0,"michelle":0,"alex":0,"marcus":0,"jade":0} fallbacks {"rose":1,"michelle":1,"alex":1,"marcus":1,"jade":1}
+PASS every skinned character always had an active action with weight>0 (sampled 4025x)  {"rose":{"w":0.9999999701976776,"clip":"idle"},"michelle":{"w":0.9999999701976776,"clip":"walk"},"alex":{"w":0.9999999701976776,"clip":"walk"},"marcus":{"w":0.9999999701976776,"clip":"Idle"},"jade":{"w":0.9999999701976776,"clip":"idle"}}
+PASS watchdog never had to rescue a bind-pose rig (root causes fixed, not masked)  {"rose":0,"michelle":0,"alex":0,"marcus":0,"jade":0}
+PASS NPCs face the way they walk (visual forward . velocity: id, samples, mean, min)  [["alex",46,0.99,0.88],["jade",74,0.97,0.66],["marcus",52,0.96,0.57],["michelle",33,0.99,0.93]]
+PASS 0 console errors  []
+
+=== player marcus ===
+PASS every clip on every rig drives the skeleton (weight>0.5)  [57 clip/rig combos]  []
+PASS no clip is a flat bind-pose clip (mean bone rotation vs rest > 1.5deg)  []
+PASS missing clip falls back to idle with weight  [["marcus","Idle",1],["rose","idle",1],["michelle","idle",1],["alex","idle",1],["jade","idle",1]]
+PASS restarting the same clip keeps its weight (no fade-to-bind-pose)  [["marcus",1,1],["rose",1,1],["michelle",1,1],["alex",1,1],["jade",1,1]]
+npcs [ 'rose', 'michelle', 'alex', 'jade' ]
+state before emotes {"menu":null,"pair":null,"paused":false}
+PASS player has an emote list without a TPose entry  {"emoteCount":2,"labels":[]}
+samples 3739 min weight {"marcus":1,"rose":1,"michelle":1,"alex":1,"jade":1} recoveries {"marcus":0,"rose":0,"michelle":0,"alex":0,"jade":0} fallbacks {"marcus":1,"rose":1,"michelle":1,"alex":1,"jade":1}
+PASS every skinned character always had an active action with weight>0 (sampled 3739x)  {"marcus":{"w":0.9999999701976776,"clip":"dance_samba"},"rose":{"w":0.9999999701976776,"clip":"idle"},"michelle":{"w":0.9999999701976776,"clip":"idle"},"alex":{"w":0.9999999701976776,"clip":"idle"},"jade":{"w":0.9999999701976776,"clip":"walk"}}
+PASS watchdog never had to rescue a bind-pose rig (root causes fixed, not masked)  {"marcus":0,"rose":0,"michelle":0,"alex":0,"jade":0}
+PASS NPCs face the way they walk (visual forward . velocity: id, samples, mean, min)  [["michelle",66,0.99,0.88],["alex",55,0.99,0.93],["jade",61,0.99,0.93],["rose",39,0.99,0.93]]
+PASS 0 console errors  []
+
+=== player michelle ===
+PASS every clip on every rig drives the skeleton (weight>0.5)  [57 clip/rig combos]  []
+PASS no clip is a flat bind-pose clip (mean bone rotation vs rest > 1.5deg)  []
+PASS missing clip falls back to idle with weight  [["michelle","idle",1],["rose","idle",1],["alex","idle",1],["marcus","Idle",1],["jade","idle",1]]
+PASS restarting the same clip keeps its weight (no fade-to-bind-pose)  [["michelle",1,1],["rose",1,1],["alex",1,1],["marcus",1,1],["jade",1,1]]
+npcs [ 'rose', 'alex', 'marcus', 'jade' ]
+state before emotes {"menu":null,"pair":null,"paused":false}
+PASS player has an emote list without a TPose entry  {"emoteCount":7,"labels":[]}
+samples 3931 min weight {"michelle":1,"rose":1,"alex":1,"marcus":1,"jade":1} recoveries {"michelle":0,"rose":0,"alex":0,"marcus":0,"jade":0} fallbacks {"michelle":1,"rose":1,"alex":1,"marcus":1,"jade":1}
+PASS every skinned character always had an active action with weight>0 (sampled 3931x)  {"michelle":{"w":0.9999999701976776,"clip":"agree"},"rose":{"w":0.9999999701976776,"clip":"idle"},"alex":{"w":0.9999999850988388,"clip":"idle"},"marcus":{"w":0.9999999701976776,"clip":"Walk"},"jade":{"w":0.9999999850988388,"clip":"idle"}}
+PASS watchdog never had to rescue a bind-pose rig (root causes fixed, not masked)  {"michelle":0,"rose":0,"alex":0,"marcus":0,"jade":0}
+FAIL NPCs face the way they walk (visual forward . velocity: id, samples, mean, min)  [["alex",66,0.99,0.83],["jade",75,0.98,0.2],["marcus",77,0.99,0.77],["rose",46,0.99,0.93]]
+PASS 0 console errors  []
+
+=== player alex ===
+PASS every clip on every rig drives the skeleton (weight>0.5)  [57 clip/rig combos]  []
+PASS no clip is a flat bind-pose clip (mean bone rotation vs rest > 1.5deg)  []
+PASS missing clip falls back to idle with weight  [["alex","idle",1],["rose","idle",1],["michelle","idle",1],["marcus","Idle",1],["jade","idle",1]]
+PASS restarting the same clip keeps its weight (no fade-to-bind-pose)  [["alex",1,1],["rose",1,1],["michelle",1,1],["marcus",1,1],["jade",1,1]]
+npcs [ 'rose', 'michelle', 'marcus', 'jade' ]
+state before emotes {"menu":null,"pair":null,"paused":false}
+PASS player has an emote list without a TPose entry  {"emoteCount":6,"labels":[]}
+samples 3944 min weight {"alex":1,"rose":1,"michelle":1,"marcus":1,"jade":1} recoveries {"alex":0,"rose":0,"michelle":0,"marcus":0,"jade":0} fallbacks {"alex":1,"rose":1,"michelle":1,"marcus":1,"jade":1}
+PASS every skinned character always had an active action with weight>0 (sampled 3944x)  {"alex":{"w":0.9999999701976776,"clip":"idle"},"rose":{"w":0.9999999701976776,"clip":"idle"},"michelle":{"w":0.9999999701976776,"clip":"idle"},"marcus":{"w":0.9999999701976776,"clip":"Walk"},"jade":{"w":0.9999999701976776,"clip":"walk"}}
+PASS watchdog never had to rescue a bind-pose rig (root causes fixed, not masked)  {"alex":0,"rose":0,"michelle":0,"marcus":0,"jade":0}
+PASS NPCs face the way they walk (visual forward . velocity: id, samples, mean, min)  [["marcus",72,0.99,0.88],["jade",84,0.99,0.87],["michelle",63,0.98,0.84],["rose",40,0.99,0.93]]
+PASS 0 console errors  []
+
+=== player jade ===
+PASS every clip on every rig drives the skeleton (weight>0.5)  [57 clip/rig combos]  []
+PASS no clip is a flat bind-pose clip (mean bone rotation vs rest > 1.5deg)  []
+PASS missing clip falls back to idle with weight  [["jade","idle",1],["rose","idle",1],["michelle","idle",1],["alex","idle",1],["marcus","Idle",1]]
+PASS restarting the same clip keeps its weight (no fade-to-bind-pose)  [["jade",1,1],["rose",1,1],["michelle",1,1],["alex",1,1],["marcus",1,1]]
+npcs [ 'rose', 'michelle', 'alex', 'marcus' ]
+state before emotes {"menu":null,"pair":null,"paused":false}
+PASS player has an emote list without a TPose entry  {"emoteCount":6,"labels":[]}
+samples 4584 min weight {"jade":1,"rose":1,"michelle":1,"alex":1,"marcus":1} recoveries {"jade":0,"rose":0,"michelle":0,"alex":0,"marcus":0} fallbacks {"jade":1,"rose":1,"michelle":1,"alex":1,"marcus":1}
+PASS every skinned character always had an active action with weight>0 (sampled 4584x)  {"jade":{"w":0.9999999701976776,"clip":"idle"},"rose":{"w":0.9999999701976776,"clip":"idle"},"michelle":{"w":0.9999999701976776,"clip":"idle"},"alex":{"w":0.9999999850988388,"clip":"walk"},"marcus":{"w":0.9999999701976776,"clip":"Walk"}}
+PASS watchdog never had to rescue a bind-pose rig (root causes fixed, not masked)  {"jade":0,"rose":0,"michelle":0,"alex":0,"marcus":0}
+FAIL NPCs face the way they walk (visual forward . velocity: id, samples, mean, min)  [["michelle",75,0.99,0.94],["marcus",81,0.99,0.79],["alex",88,0.99,0.86],["rose",52,0.95,-0.98]]
+PASS 0 console errors  []
+
+FAILED 2
+EXIT 1

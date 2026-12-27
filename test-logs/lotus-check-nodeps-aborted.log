@@ -1,0 +1,15 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:5173/?debug=1
+Call log:
+  - navigating to "http://127.0.0.1:5173/?debug=1", waiting until "load"
+
+    at startAs (/workspace/rose-game/e2e/lib.mjs:12:14)
+    at /workspace/rose-game/e2e/lotus-check.mjs:7:7 {
+  name: 'Error'
+}
+
+Node.js v24.22.3
+EXIT 1

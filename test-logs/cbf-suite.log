@@ -1,0 +1,19 @@
+=== chars-bf-check start 06:18:13
+=== chars-bf-check exit 0 06:29:30
+=== cloth-check start 06:29:30
+=== cloth-check exit 0 06:32:44
+=== roster start 06:32:44
+=== roster exit 0 06:39:00
+=== mobile start 06:39:00
+=== mobile exit 0 06:42:32
+=== play start 06:42:32
+=== play exit 1 06:42:33
+=== romance-check start 06:42:33
+=== romance-check exit 0 06:50:46
+=== lotus-check start 06:50:46
+=== lotus-check exit 0 07:09:30
+=== guard-check start 07:09:30
+=== guard-check exit 0 07:15:40
+=== anim-health start 07:15:40
+=== anim-health exit 1 08:06:54
+SUITE_DONE

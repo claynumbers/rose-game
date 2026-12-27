@@ -1,0 +1,26 @@
+PASS interactions.json has the 10 romance poses + role-swapped versions (+ standing lotus) ["lotus","lotus_swap","crouch_lotus","crouch_lotus_swap","crouch_lotus2","crouch_lotus2_swap","rest_lotus","rest_lotus_swap","crouch_spoon","crouch_spoon_swap","rest_spoon","rest_spoon_swap","rest_spoon2","rest_spoon2_swap","cowgirl","cowgirl_swap","sit_cowgirl","sit_cowgirl_swap","rev_cowgirl","rev_cowgirl_swap"]
+PASS jade + michelle [sit_cowgirl_swap]: menu item enabled at charm 100
+PASS jade + michelle [sit_cowgirl_swap]: no PLACEHOLDER tag "22🔥 Cowgirl (sitting) – swapped roles"
+PASS jade + michelle [sit_cowgirl_swap]: player plays rp_sit_cowgirl_r2, NPC plays rp_sit_cowgirl_r1 {"A":"rp_sit_cowgirl_r2","B":"rp_sit_cowgirl_r1"}
+PASS jade + michelle [sit_cowgirl_swap]: both clips at weight ~1 {"A":[{"clip":"rp_sit_cowgirl_r2","w":1}],"B":[{"clip":"rp_sit_cowgirl_r1","w":1}]}
+PASS jade + michelle [sit_cowgirl_swap]: poseWeight > 0.5, watchdog never rescued a bind pose {"A":[1,0],"B":[1,0]}
+PASS jade + michelle [sit_cowgirl_swap]: skeletons posed away from bind pose (no T-pose) {"A":[116.8,17],"B":[180,22]}
+PASS jade + michelle [sit_cowgirl_swap]: loop is animating {"times":[0.42,0.02,0.12,0.12,0.22,0.32],"hipSpread":[0.001,0.0267]}
+PASS jade + michelle [sit_cowgirl_swap]: partners are paired (hips 0.278 m apart) 0.278
+PASS jade + michelle [sit_cowgirl_swap]: both bodies rest on the ground (lowest mesh point vs ground, m) {"A":0.065,"B":0.2}
+PASS jade + michelle [sit_cowgirl_swap]: seat prop placed
+PASS jade + michelle [sit_cowgirl_swap]: no T-pose clip []
+PASS jade: no console errors []
+PASS marcus + rose [sit_cowgirl]: menu item enabled at charm 100
+PASS marcus + rose [sit_cowgirl]: no PLACEHOLDER tag "21🔥 Cowgirl (sitting)"
+PASS marcus + rose [sit_cowgirl]: player plays rp_sit_cowgirl_r1, NPC plays rp_sit_cowgirl_r2 {"A":"rp_sit_cowgirl_r1","B":"rp_sit_cowgirl_r2"}
+PASS marcus + rose [sit_cowgirl]: both clips at weight ~1 {"A":[{"clip":"rp_sit_cowgirl_r1","w":1}],"B":[{"clip":"rp_sit_cowgirl_r2","w":1}]}
+PASS marcus + rose [sit_cowgirl]: poseWeight > 0.5, watchdog never rescued a bind pose {"A":[1,0],"B":[1,0]}
+PASS marcus + rose [sit_cowgirl]: skeletons posed away from bind pose (no T-pose) {"A":[180,22],"B":[110.3,35]}
+PASS marcus + rose [sit_cowgirl]: loop is animating {"times":[0.42,0.02,0.02,0.12,0.12,0.22],"hipSpread":[0.0285,0.0015]}
+PASS marcus + rose [sit_cowgirl]: partners are paired (hips 0.209 m apart) 0.209
+PASS marcus + rose [sit_cowgirl]: both bodies rest on the ground (lowest mesh point vs ground, m) {"A":0.223,"B":0.076}
+PASS marcus + rose [sit_cowgirl]: seat prop placed
+PASS marcus + rose [sit_cowgirl]: no T-pose clip []
+PASS marcus: no console errors []
+ALL PASS

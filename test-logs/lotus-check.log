@@ -1,0 +1,332 @@
+PASS rose + michelle [lotus]: Lotus item enabled at charm 100
+PASS rose + michelle [lotus]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS rose + michelle [lotus]: player plays lotus_female, NPC plays lotus_male {"A":"lotus_female","B":"lotus_male"}
+PASS rose + michelle [lotus]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_female","w":1}],"B":[{"clip":"lotus_male","w":1}]}
+PASS rose + michelle [lotus]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS rose + michelle [lotus]: skeletons posed away from bind pose {"A":[114.8,34],"B":[91.6,18]}
+PASS rose + michelle [lotus]: loop is animating (action time advances, hips + thigh change) {"times":[0.317,0.417,0.033,0.133,0.233,0.333,0.333,0.433,0.033,0.133],"hipSpread":0.6136,"thighSpread":0.14}
+PASS rose + michelle [lotus]: neither character is in a T-pose clip []
+PASS rose + michelle [lotus_swap]: Lotus item enabled at charm 100
+PASS rose + michelle [lotus_swap]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS rose + michelle [lotus_swap]: player plays lotus_male, NPC plays lotus_female {"A":"lotus_male","B":"lotus_female"}
+PASS rose + michelle [lotus_swap]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_male","w":1}],"B":[{"clip":"lotus_female","w":1}]}
+PASS rose + michelle [lotus_swap]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS rose + michelle [lotus_swap]: skeletons posed away from bind pose {"A":[86.8,30],"B":[120,19]}
+PASS rose + michelle [lotus_swap]: loop is animating (action time advances, hips + thigh change) {"times":[0,0.1,0.2,0.2,0.3,0.4,0.4,0,0.1,0.1],"hipSpread":2.471,"thighSpread":0.118}
+PASS rose + michelle [lotus_swap]: neither character is in a T-pose clip []
+PASS rose + jade [lotus]: Lotus item enabled at charm 100
+PASS rose + jade [lotus]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS rose + jade [lotus]: player plays lotus_female, NPC plays lotus_male {"A":"lotus_female","B":"lotus_male"}
+PASS rose + jade [lotus]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_female","w":1}],"B":[{"clip":"lotus_male","w":1}]}
+PASS rose + jade [lotus]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS rose + jade [lotus]: skeletons posed away from bind pose {"A":[107.8,34],"B":[80,16]}
+PASS rose + jade [lotus]: loop is animating (action time advances, hips + thigh change) {"times":[0,0.1,0.1,0.2,0.3,0.3,0.4,0,0,0.1],"hipSpread":1.1246,"thighSpread":0.118}
+PASS rose + jade [lotus]: neither character is in a T-pose clip []
+PASS rose + jade [lotus_swap]: Lotus item enabled at charm 100
+PASS rose + jade [lotus_swap]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS rose + jade [lotus_swap]: player plays lotus_male, NPC plays lotus_female {"A":"lotus_male","B":"lotus_female"}
+PASS rose + jade [lotus_swap]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_male","w":1}],"B":[{"clip":"lotus_female","w":1}]}
+PASS rose + jade [lotus_swap]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS rose + jade [lotus_swap]: skeletons posed away from bind pose {"A":[86,32],"B":[119.8,16]}
+PASS rose + jade [lotus_swap]: loop is animating (action time advances, hips + thigh change) {"times":[0.3,0.3,0.4,0,0,0.1,0.2,0.3,0.3,0.4],"hipSpread":2.6656,"thighSpread":0.118}
+PASS rose + jade [lotus_swap]: neither character is in a T-pose clip []
+PASS rose + alex [lotus]: Lotus item enabled at charm 100
+PASS rose + alex [lotus]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS rose + alex [lotus]: player plays lotus_female, NPC plays lotus_male {"A":"lotus_female","B":"lotus_male"}
+PASS rose + alex [lotus]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_female","w":1}],"B":[{"clip":"lotus_male","w":1}]}
+PASS rose + alex [lotus]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS rose + alex [lotus]: skeletons posed away from bind pose {"A":[104.8,34],"B":[78.6,16]}
+PASS rose + alex [lotus]: loop is animating (action time advances, hips + thigh change) {"times":[0.4,0,0,0.1,0.2,0.2,0.3,0.3,0.4,0],"hipSpread":1.1246,"thighSpread":0.118}
+PASS rose + alex [lotus]: neither character is in a T-pose clip []
+PASS rose + alex [lotus_swap]: Lotus item enabled at charm 100
+PASS rose + alex [lotus_swap]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS rose + alex [lotus_swap]: player plays lotus_male, NPC plays lotus_female {"A":"lotus_male","B":"lotus_female"}
+PASS rose + alex [lotus_swap]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_male","w":1}],"B":[{"clip":"lotus_female","w":1}]}
+PASS rose + alex [lotus_swap]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS rose + alex [lotus_swap]: skeletons posed away from bind pose {"A":[79.2,33],"B":[109.4,16]}
+PASS rose + alex [lotus_swap]: loop is animating (action time advances, hips + thigh change) {"times":[0.4,0,0.1,0.2,0.2,0.3,0.4,0,0,0.1],"hipSpread":2.6656,"thighSpread":0.118}
+PASS rose + alex [lotus_swap]: neither character is in a T-pose clip []
+PASS rose + marcus [lotus]: Lotus item enabled at charm 100
+PASS rose + marcus [lotus]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS rose + marcus [lotus]: player plays lotus_female, NPC plays lotus_male {"A":"lotus_female","B":"lotus_male"}
+PASS rose + marcus [lotus]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_female","w":1}],"B":[{"clip":"lotus_male","w":1}]}
+PASS rose + marcus [lotus]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS rose + marcus [lotus]: skeletons posed away from bind pose {"A":[114.8,34],"B":[87.6,15]}
+PASS rose + marcus [lotus]: loop is animating (action time advances, hips + thigh change) {"times":[0.1,0.1,0.2,0.3,0.4,0,0,0.1,0.2,0.2],"hipSpread":1.1099,"thighSpread":0.118}
+PASS rose + marcus [lotus]: neither character is in a T-pose clip []
+PASS rose + marcus [lotus_swap]: Lotus item enabled at charm 100
+PASS rose + marcus [lotus_swap]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS rose + marcus [lotus_swap]: player plays lotus_male, NPC plays lotus_female {"A":"lotus_male","B":"lotus_female"}
+PASS rose + marcus [lotus_swap]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_male","w":1}],"B":[{"clip":"lotus_female","w":1}]}
+PASS rose + marcus [lotus_swap]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS rose + marcus [lotus_swap]: skeletons posed away from bind pose {"A":[79.2,32],"B":[109.3,17]}
+PASS rose + marcus [lotus_swap]: loop is animating (action time advances, hips + thigh change) {"times":[0,0,0.1,0.2,0.2,0.3,0.4,0,0,0.1],"hipSpread":2.6307,"thighSpread":0.118}
+PASS rose + marcus [lotus_swap]: neither character is in a T-pose clip []
+PASS every character retargeted both lotus clips ["michelle:2","alex:2","marcus:2","jade:2"]
+PASS no console errors []
+PASS michelle + rose [lotus]: Lotus item enabled at charm 100
+PASS michelle + rose [lotus]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS michelle + rose [lotus]: player plays lotus_female, NPC plays lotus_male {"A":"lotus_female","B":"lotus_male"}
+PASS michelle + rose [lotus]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_female","w":1}],"B":[{"clip":"lotus_male","w":1}]}
+PASS michelle + rose [lotus]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS michelle + rose [lotus]: skeletons posed away from bind pose {"A":[131.2,19],"B":[90.4,34]}
+PASS michelle + rose [lotus]: loop is animating (action time advances, hips + thigh change) {"times":[0.217,0.317,0.317,0.417,0.017,0.133,0.233,0.333,0.333,0.433],"hipSpread":2.4854,"thighSpread":0.141}
+PASS michelle + rose [lotus]: neither character is in a T-pose clip []
+PASS michelle + rose [lotus_swap]: Lotus item enabled at charm 100
+PASS michelle + rose [lotus_swap]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS michelle + rose [lotus_swap]: player plays lotus_male, NPC plays lotus_female {"A":"lotus_male","B":"lotus_female"}
+PASS michelle + rose [lotus_swap]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_male","w":1}],"B":[{"clip":"lotus_female","w":1}]}
+PASS michelle + rose [lotus_swap]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS michelle + rose [lotus_swap]: skeletons posed away from bind pose {"A":[91.3,17],"B":[117.2,34]}
+PASS michelle + rose [lotus_swap]: loop is animating (action time advances, hips + thigh change) {"times":[0.3,0.4,0,0,0.1,0.1,0.2,0.3,0.3,0.4],"hipSpread":1.0425,"thighSpread":0.118}
+PASS michelle + rose [lotus_swap]: neither character is in a T-pose clip []
+PASS michelle + jade [lotus]: Lotus item enabled at charm 100
+PASS michelle + jade [lotus]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS michelle + jade [lotus]: player plays lotus_female, NPC plays lotus_male {"A":"lotus_female","B":"lotus_male"}
+PASS michelle + jade [lotus]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_female","w":1}],"B":[{"clip":"lotus_male","w":1}]}
+PASS michelle + jade [lotus]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS michelle + jade [lotus]: skeletons posed away from bind pose {"A":[113.8,19],"B":[80,16]}
+PASS michelle + jade [lotus]: loop is animating (action time advances, hips + thigh change) {"times":[0,0.1,0.1,0.2,0.3,0.4,0.4,0,0.1,0.1],"hipSpread":2.471,"thighSpread":0.118}
+PASS michelle + jade [lotus]: neither character is in a T-pose clip []
+PASS michelle + jade [lotus_swap]: Lotus item enabled at charm 100
+PASS michelle + jade [lotus_swap]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS michelle + jade [lotus_swap]: player plays lotus_male, NPC plays lotus_female {"A":"lotus_male","B":"lotus_female"}
+PASS michelle + jade [lotus_swap]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_male","w":1}],"B":[{"clip":"lotus_female","w":1}]}
+PASS michelle + jade [lotus_swap]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS michelle + jade [lotus_swap]: skeletons posed away from bind pose {"A":[92.7,18],"B":[109.4,16]}
+PASS michelle + jade [lotus_swap]: loop is animating (action time advances, hips + thigh change) {"times":[0,0.1,0.2,0.2,0.3,0.4,0.4,0,0.1,0.2],"hipSpread":2.6656,"thighSpread":0.118}
+PASS michelle + jade [lotus_swap]: neither character is in a T-pose clip []
+PASS michelle + alex [lotus]: Lotus item enabled at charm 100
+PASS michelle + alex [lotus]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS michelle + alex [lotus]: player plays lotus_female, NPC plays lotus_male {"A":"lotus_female","B":"lotus_male"}
+PASS michelle + alex [lotus]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_female","w":1}],"B":[{"clip":"lotus_male","w":1}]}
+PASS michelle + alex [lotus]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS michelle + alex [lotus]: skeletons posed away from bind pose {"A":[120.2,19],"B":[88.1,16]}
+PASS michelle + alex [lotus]: loop is animating (action time advances, hips + thigh change) {"times":[0.117,0.217,0.317,0.417,0.017,0.117,0.217,0.217,0.317,0.417],"hipSpread":2.4735,"thighSpread":0.129}
+PASS michelle + alex [lotus]: neither character is in a T-pose clip []
+PASS michelle + alex [lotus_swap]: Lotus item enabled at charm 100
+PASS michelle + alex [lotus_swap]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS michelle + alex [lotus_swap]: player plays lotus_male, NPC plays lotus_female {"A":"lotus_male","B":"lotus_female"}
+PASS michelle + alex [lotus_swap]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_male","w":1}],"B":[{"clip":"lotus_female","w":1}]}
+PASS michelle + alex [lotus_swap]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS michelle + alex [lotus_swap]: skeletons posed away from bind pose {"A":[91.3,19],"B":[134.4,16]}
+PASS michelle + alex [lotus_swap]: loop is animating (action time advances, hips + thigh change) {"times":[0.2,0.3,0.4,0.4,0,0.1,0.2,0.3,0.4,0],"hipSpread":2.6656,"thighSpread":0.118}
+PASS michelle + alex [lotus_swap]: neither character is in a T-pose clip []
+PASS michelle + marcus [lotus]: Lotus item enabled at charm 100
+PASS michelle + marcus [lotus]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS michelle + marcus [lotus]: player plays lotus_female, NPC plays lotus_male {"A":"lotus_female","B":"lotus_male"}
+PASS michelle + marcus [lotus]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_female","w":1}],"B":[{"clip":"lotus_male","w":1}]}
+PASS michelle + marcus [lotus]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS michelle + marcus [lotus]: skeletons posed away from bind pose {"A":[118.7,19],"B":[86.9,15]}
+PASS michelle + marcus [lotus]: loop is animating (action time advances, hips + thigh change) {"times":[0.2,0.3,0.4,0,0.1,0.2,0.3,0.3,0.4,0],"hipSpread":2.471,"thighSpread":0.118}
+PASS michelle + marcus [lotus]: neither character is in a T-pose clip []
+PASS michelle + marcus [lotus_swap]: Lotus item enabled at charm 100
+PASS michelle + marcus [lotus_swap]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS michelle + marcus [lotus_swap]: player plays lotus_male, NPC plays lotus_female {"A":"lotus_male","B":"lotus_female"}
+PASS michelle + marcus [lotus_swap]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_male","w":1}],"B":[{"clip":"lotus_female","w":1}]}
+PASS michelle + marcus [lotus_swap]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS michelle + marcus [lotus_swap]: skeletons posed away from bind pose {"A":[91.3,19],"B":[134.4,17]}
+PASS michelle + marcus [lotus_swap]: loop is animating (action time advances, hips + thigh change) {"times":[0.2,0.3,0.3,0.4,0,0.1,0.1,0.2,0.3,0.4],"hipSpread":2.6307,"thighSpread":0.118}
+PASS michelle + marcus [lotus_swap]: neither character is in a T-pose clip []
+PASS every character retargeted both lotus clips ["rose:2","alex:2","marcus:2","jade:2"]
+PASS no console errors []
+PASS jade + rose [lotus]: Lotus item enabled at charm 100
+PASS jade + rose [lotus]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS jade + rose [lotus]: player plays lotus_female, NPC plays lotus_male {"A":"lotus_female","B":"lotus_male"}
+PASS jade + rose [lotus]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_female","w":1}],"B":[{"clip":"lotus_male","w":1}]}
+PASS jade + rose [lotus]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS jade + rose [lotus]: skeletons posed away from bind pose {"A":[132.3,16],"B":[90.6,34]}
+PASS jade + rose [lotus]: loop is animating (action time advances, hips + thigh change) {"times":[0.217,0.317,0.433,0.433,0.433,0.05,0.05,0.15,0.25,0.25],"hipSpread":2.4888,"thighSpread":0.126}
+PASS jade + rose [lotus]: neither character is in a T-pose clip []
+PASS jade + rose [lotus_swap]: Lotus item enabled at charm 100
+PASS jade + rose [lotus_swap]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS jade + rose [lotus_swap]: player plays lotus_male, NPC plays lotus_female {"A":"lotus_male","B":"lotus_female"}
+PASS jade + rose [lotus_swap]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_male","w":1}],"B":[{"clip":"lotus_female","w":1}]}
+PASS jade + rose [lotus_swap]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS jade + rose [lotus_swap]: skeletons posed away from bind pose {"A":[90.8,17],"B":[131.5,34]}
+PASS jade + rose [lotus_swap]: loop is animating (action time advances, hips + thigh change) {"times":[0.1,0.1,0.1,0.217,0.317,0.317,0.417,0.017,0.017,0.117],"hipSpread":1.1356,"thighSpread":0.129}
+PASS jade + rose [lotus_swap]: neither character is in a T-pose clip []
+PASS jade + michelle [lotus]: Lotus item enabled at charm 100
+PASS jade + michelle [lotus]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS jade + michelle [lotus]: player plays lotus_female, NPC plays lotus_male {"A":"lotus_female","B":"lotus_male"}
+PASS jade + michelle [lotus]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_female","w":1}],"B":[{"clip":"lotus_male","w":1}]}
+PASS jade + michelle [lotus]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS jade + michelle [lotus]: skeletons posed away from bind pose {"A":[109.4,16],"B":[92.7,18]}
+PASS jade + michelle [lotus]: loop is animating (action time advances, hips + thigh change) {"times":[0,0,0.1,0.2,0.2,0.3,0.4,0.4,0,0.1],"hipSpread":2.6656,"thighSpread":0.118}
+PASS jade + michelle [lotus]: neither character is in a T-pose clip []
+PASS jade + michelle [lotus_swap]: Lotus item enabled at charm 100
+PASS jade + michelle [lotus_swap]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS jade + michelle [lotus_swap]: player plays lotus_male, NPC plays lotus_female {"A":"lotus_male","B":"lotus_female"}
+PASS jade + michelle [lotus_swap]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_male","w":1}],"B":[{"clip":"lotus_female","w":1}]}
+PASS jade + michelle [lotus_swap]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS jade + michelle [lotus_swap]: skeletons posed away from bind pose {"A":[90.8,17],"B":[133.2,19]}
+PASS jade + michelle [lotus_swap]: loop is animating (action time advances, hips + thigh change) {"times":[0.2,0.3,0.3,0.4,0,0.1,0.2,0.3,0.4,0.4],"hipSpread":2.471,"thighSpread":0.118}
+PASS jade + michelle [lotus_swap]: neither character is in a T-pose clip []
+PASS jade + alex [lotus]: Lotus item enabled at charm 100
+PASS jade + alex [lotus]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS jade + alex [lotus]: player plays lotus_female, NPC plays lotus_male {"A":"lotus_female","B":"lotus_male"}
+PASS jade + alex [lotus]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_female","w":1}],"B":[{"clip":"lotus_male","w":1}]}
+PASS jade + alex [lotus]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS jade + alex [lotus]: skeletons posed away from bind pose {"A":[119.8,16],"B":[86.9,15]}
+PASS jade + alex [lotus]: loop is animating (action time advances, hips + thigh change) {"times":[0.3,0.4,0,0.1,0.2,0.3,0.4,0,0.1,0.2],"hipSpread":2.6656,"thighSpread":0.118}
+PASS jade + alex [lotus]: neither character is in a T-pose clip []
+PASS jade + alex [lotus_swap]: Lotus item enabled at charm 100
+PASS jade + alex [lotus_swap]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS jade + alex [lotus_swap]: player plays lotus_male, NPC plays lotus_female {"A":"lotus_male","B":"lotus_female"}
+PASS jade + alex [lotus_swap]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_male","w":1}],"B":[{"clip":"lotus_female","w":1}]}
+PASS jade + alex [lotus_swap]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS jade + alex [lotus_swap]: skeletons posed away from bind pose {"A":[90.8,17],"B":[134.4,16]}
+PASS jade + alex [lotus_swap]: loop is animating (action time advances, hips + thigh change) {"times":[0.2,0.3,0.4,0.4,0,0.1,0.2,0.3,0.4,0],"hipSpread":2.6656,"thighSpread":0.118}
+PASS jade + alex [lotus_swap]: neither character is in a T-pose clip []
+PASS jade + marcus [lotus]: Lotus item enabled at charm 100
+PASS jade + marcus [lotus]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS jade + marcus [lotus]: player plays lotus_female, NPC plays lotus_male {"A":"lotus_female","B":"lotus_male"}
+PASS jade + marcus [lotus]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_female","w":1}],"B":[{"clip":"lotus_male","w":1}]}
+PASS jade + marcus [lotus]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS jade + marcus [lotus]: skeletons posed away from bind pose {"A":[134.4,16],"B":[90.8,17]}
+PASS jade + marcus [lotus]: loop is animating (action time advances, hips + thigh change) {"times":[0.2,0.2,0.3,0.4,0,0.1,0.2,0.3,0.3,0.4],"hipSpread":2.6656,"thighSpread":0.118}
+PASS jade + marcus [lotus]: neither character is in a T-pose clip []
+PASS jade + marcus [lotus_swap]: Lotus item enabled at charm 100
+PASS jade + marcus [lotus_swap]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS jade + marcus [lotus_swap]: player plays lotus_male, NPC plays lotus_female {"A":"lotus_male","B":"lotus_female"}
+PASS jade + marcus [lotus_swap]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_male","w":1}],"B":[{"clip":"lotus_female","w":1}]}
+PASS jade + marcus [lotus_swap]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS jade + marcus [lotus_swap]: skeletons posed away from bind pose {"A":[87.6,15],"B":[116.4,17]}
+PASS jade + marcus [lotus_swap]: loop is animating (action time advances, hips + thigh change) {"times":[0.1,0.1,0.2,0.3,0.3,0.4,0,0,0.1,0.2],"hipSpread":2.6307,"thighSpread":0.118}
+PASS jade + marcus [lotus_swap]: neither character is in a T-pose clip []
+PASS every character retargeted both lotus clips ["rose:2","michelle:2","alex:2","marcus:2"]
+PASS no console errors []
+PASS alex + rose [lotus]: Lotus item enabled at charm 100
+PASS alex + rose [lotus]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS alex + rose [lotus]: player plays lotus_female, NPC plays lotus_male {"A":"lotus_female","B":"lotus_male"}
+PASS alex + rose [lotus]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_female","w":1}],"B":[{"clip":"lotus_male","w":1}]}
+PASS alex + rose [lotus]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS alex + rose [lotus]: skeletons posed away from bind pose {"A":[120.1,16],"B":[87.3,33]}
+PASS alex + rose [lotus]: loop is animating (action time advances, hips + thigh change) {"times":[0.017,0.117,0.117,0.217,0.217,0.317,0.433,0.033,0.033,0.133],"hipSpread":2.6683,"thighSpread":0.141}
+PASS alex + rose [lotus]: neither character is in a T-pose clip []
+PASS alex + rose [lotus_swap]: Lotus item enabled at charm 100
+PASS alex + rose [lotus_swap]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS alex + rose [lotus_swap]: player plays lotus_male, NPC plays lotus_female {"A":"lotus_male","B":"lotus_female"}
+PASS alex + rose [lotus_swap]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_male","w":1}],"B":[{"clip":"lotus_female","w":1}]}
+PASS alex + rose [lotus_swap]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS alex + rose [lotus_swap]: skeletons posed away from bind pose {"A":[78.6,16],"B":[104.8,34]}
+PASS alex + rose [lotus_swap]: loop is animating (action time advances, hips + thigh change) {"times":[0.3,0.4,0,0,0.1,0.2,0.2,0.3,0.4,0.4],"hipSpread":1.1246,"thighSpread":0.118}
+PASS alex + rose [lotus_swap]: neither character is in a T-pose clip []
+PASS alex + michelle [lotus]: Lotus item enabled at charm 100
+PASS alex + michelle [lotus]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS alex + michelle [lotus]: player plays lotus_female, NPC plays lotus_male {"A":"lotus_female","B":"lotus_male"}
+PASS alex + michelle [lotus]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_female","w":1}],"B":[{"clip":"lotus_male","w":1}]}
+PASS alex + michelle [lotus]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS alex + michelle [lotus]: skeletons posed away from bind pose {"A":[106.3,16],"B":[93.7,18]}
+PASS alex + michelle [lotus]: loop is animating (action time advances, hips + thigh change) {"times":[0.45,0.05,0.15,0.25,0.25,0.35,0.45,0.05,0.05,0.15],"hipSpread":2.4426,"thighSpread":0.119}
+PASS alex + michelle [lotus]: neither character is in a T-pose clip []
+PASS alex + michelle [lotus_swap]: Lotus item enabled at charm 100
+PASS alex + michelle [lotus_swap]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS alex + michelle [lotus_swap]: player plays lotus_male, NPC plays lotus_female {"A":"lotus_male","B":"lotus_female"}
+PASS alex + michelle [lotus_swap]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_male","w":1}],"B":[{"clip":"lotus_female","w":1}]}
+PASS alex + michelle [lotus_swap]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS alex + michelle [lotus_swap]: skeletons posed away from bind pose {"A":[87.6,15],"B":[120,19]}
+PASS alex + michelle [lotus_swap]: loop is animating (action time advances, hips + thigh change) {"times":[0.1,0.2,0.2,0.3,0.4,0,0,0.117,0.217,0.217],"hipSpread":2.471,"thighSpread":0.129}
+PASS alex + michelle [lotus_swap]: neither character is in a T-pose clip []
+PASS alex + jade [lotus]: Lotus item enabled at charm 100
+PASS alex + jade [lotus]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS alex + jade [lotus]: player plays lotus_female, NPC plays lotus_male {"A":"lotus_female","B":"lotus_male"}
+PASS alex + jade [lotus]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_female","w":1}],"B":[{"clip":"lotus_male","w":1}]}
+PASS alex + jade [lotus]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS alex + jade [lotus]: skeletons posed away from bind pose {"A":[109.4,16],"B":[80,16]}
+PASS alex + jade [lotus]: loop is animating (action time advances, hips + thigh change) {"times":[0.4,0,0.1,0.1,0.2,0.3,0.3,0.4,0.4,0],"hipSpread":2.6656,"thighSpread":0.118}
+PASS alex + jade [lotus]: neither character is in a T-pose clip []
+PASS alex + jade [lotus_swap]: Lotus item enabled at charm 100
+PASS alex + jade [lotus_swap]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS alex + jade [lotus_swap]: player plays lotus_male, NPC plays lotus_female {"A":"lotus_male","B":"lotus_female"}
+PASS alex + jade [lotus_swap]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_male","w":1}],"B":[{"clip":"lotus_female","w":1}]}
+PASS alex + jade [lotus_swap]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS alex + jade [lotus_swap]: skeletons posed away from bind pose {"A":[87.6,15],"B":[116.4,16]}
+PASS alex + jade [lotus_swap]: loop is animating (action time advances, hips + thigh change) {"times":[0.1,0.1,0.217,0.317,0.417,0.417,0.417,0.05,0.05,0.15],"hipSpread":2.759,"thighSpread":0.126}
+PASS alex + jade [lotus_swap]: neither character is in a T-pose clip []
+PASS alex + marcus [lotus]: Lotus item enabled at charm 100
+PASS alex + marcus [lotus]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS alex + marcus [lotus]: player plays lotus_female, NPC plays lotus_male {"A":"lotus_female","B":"lotus_male"}
+PASS alex + marcus [lotus]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_female","w":1}],"B":[{"clip":"lotus_male","w":1}]}
+PASS alex + marcus [lotus]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS alex + marcus [lotus]: skeletons posed away from bind pose {"A":[109.4,16],"B":[88.3,16]}
+PASS alex + marcus [lotus]: loop is animating (action time advances, hips + thigh change) {"times":[0,0,0.1,0.2,0.3,0.3,0.4,0,0,0.1],"hipSpread":2.6656,"thighSpread":0.118}
+PASS alex + marcus [lotus]: neither character is in a T-pose clip []
+PASS alex + marcus [lotus_swap]: Lotus item enabled at charm 100
+PASS alex + marcus [lotus_swap]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS alex + marcus [lotus_swap]: player plays lotus_male, NPC plays lotus_female {"A":"lotus_male","B":"lotus_female"}
+PASS alex + marcus [lotus_swap]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_male","w":1}],"B":[{"clip":"lotus_female","w":1}]}
+PASS alex + marcus [lotus_swap]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS alex + marcus [lotus_swap]: skeletons posed away from bind pose {"A":[87.6,15],"B":[116.4,17]}
+PASS alex + marcus [lotus_swap]: loop is animating (action time advances, hips + thigh change) {"times":[0,0.1,0.2,0.3,0.3,0.4,0,0.1,0.2,0.2],"hipSpread":2.6307,"thighSpread":0.118}
+PASS alex + marcus [lotus_swap]: neither character is in a T-pose clip []
+PASS every character retargeted both lotus clips ["rose:2","michelle:2","marcus:2","jade:2"]
+PASS no console errors []
+PASS marcus + rose [lotus]: Lotus item enabled at charm 100
+PASS marcus + rose [lotus]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS marcus + rose [lotus]: player plays lotus_female, NPC plays lotus_male {"A":"lotus_female","B":"lotus_male"}
+PASS marcus + rose [lotus]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_female","w":1}],"B":[{"clip":"lotus_male","w":1}]}
+PASS marcus + rose [lotus]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS marcus + rose [lotus]: skeletons posed away from bind pose {"A":[120.1,17],"B":[87.3,33]}
+PASS marcus + rose [lotus]: loop is animating (action time advances, hips + thigh change) {"times":[0.117,0.117,0.217,0.317,0.433,0.033,0.033,0.133,0.233,0.233],"hipSpread":2.6334,"thighSpread":0.135}
+PASS marcus + rose [lotus]: neither character is in a T-pose clip []
+PASS marcus + rose [lotus_swap]: Lotus item enabled at charm 100
+PASS marcus + rose [lotus_swap]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS marcus + rose [lotus_swap]: player plays lotus_male, NPC plays lotus_female {"A":"lotus_male","B":"lotus_female"}
+PASS marcus + rose [lotus_swap]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_male","w":1}],"B":[{"clip":"lotus_female","w":1}]}
+PASS marcus + rose [lotus_swap]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS marcus + rose [lotus_swap]: skeletons posed away from bind pose {"A":[89.6,16],"B":[104.8,34]}
+PASS marcus + rose [lotus_swap]: loop is animating (action time advances, hips + thigh change) {"times":[0.4,0,0,0.1,0.2,0.2,0.3,0.4,0.4,0],"hipSpread":1.1099,"thighSpread":0.118}
+PASS marcus + rose [lotus_swap]: neither character is in a T-pose clip []
+PASS marcus + michelle [lotus]: Lotus item enabled at charm 100
+PASS marcus + michelle [lotus]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS marcus + michelle [lotus]: player plays lotus_female, NPC plays lotus_male {"A":"lotus_female","B":"lotus_male"}
+PASS marcus + michelle [lotus]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_female","w":1}],"B":[{"clip":"lotus_male","w":1}]}
+PASS marcus + michelle [lotus]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS marcus + michelle [lotus]: skeletons posed away from bind pose {"A":[109.3,17],"B":[92.7,18]}
+PASS marcus + michelle [lotus]: loop is animating (action time advances, hips + thigh change) {"times":[0,0.1,0.2,0.2,0.3,0.4,0,0.1,0.1,0.2],"hipSpread":2.6307,"thighSpread":0.118}
+PASS marcus + michelle [lotus]: neither character is in a T-pose clip []
+PASS marcus + michelle [lotus_swap]: Lotus item enabled at charm 100
+PASS marcus + michelle [lotus_swap]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS marcus + michelle [lotus_swap]: player plays lotus_male, NPC plays lotus_female {"A":"lotus_male","B":"lotus_female"}
+PASS marcus + michelle [lotus_swap]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_male","w":1}],"B":[{"clip":"lotus_female","w":1}]}
+PASS marcus + michelle [lotus_swap]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS marcus + michelle [lotus_swap]: skeletons posed away from bind pose {"A":[87.6,15],"B":[120,19]}
+PASS marcus + michelle [lotus_swap]: loop is animating (action time advances, hips + thigh change) {"times":[0.1,0.2,0.3,0.4,0.4,0,0.1,0.2,0.3,0.4],"hipSpread":2.471,"thighSpread":0.118}
+PASS marcus + michelle [lotus_swap]: neither character is in a T-pose clip []
+PASS marcus + jade [lotus]: Lotus item enabled at charm 100
+PASS marcus + jade [lotus]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS marcus + jade [lotus]: player plays lotus_female, NPC plays lotus_male {"A":"lotus_female","B":"lotus_male"}
+PASS marcus + jade [lotus]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_female","w":1}],"B":[{"clip":"lotus_male","w":1}]}
+PASS marcus + jade [lotus]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS marcus + jade [lotus]: skeletons posed away from bind pose {"A":[109.3,17],"B":[80,16]}
+PASS marcus + jade [lotus]: loop is animating (action time advances, hips + thigh change) {"times":[0.4,0,0,0.1,0.2,0.3,0.3,0.4,0.4,0],"hipSpread":2.6307,"thighSpread":0.118}
+PASS marcus + jade [lotus]: neither character is in a T-pose clip []
+PASS marcus + jade [lotus_swap]: Lotus item enabled at charm 100
+PASS marcus + jade [lotus_swap]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS marcus + jade [lotus_swap]: player plays lotus_male, NPC plays lotus_female {"A":"lotus_male","B":"lotus_female"}
+PASS marcus + jade [lotus_swap]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_male","w":1}],"B":[{"clip":"lotus_female","w":1}]}
+PASS marcus + jade [lotus_swap]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS marcus + jade [lotus_swap]: skeletons posed away from bind pose {"A":[88.3,16],"B":[109.4,16]}
+PASS marcus + jade [lotus_swap]: loop is animating (action time advances, hips + thigh change) {"times":[0.4,0,0,0,0.117,0.117,0.117,0.233,0.333,0.333],"hipSpread":2.7687,"thighSpread":0.129}
+PASS marcus + jade [lotus_swap]: neither character is in a T-pose clip []
+PASS marcus + alex [lotus]: Lotus item enabled at charm 100
+PASS marcus + alex [lotus]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS marcus + alex [lotus]: player plays lotus_female, NPC plays lotus_male {"A":"lotus_female","B":"lotus_male"}
+PASS marcus + alex [lotus]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_female","w":1}],"B":[{"clip":"lotus_male","w":1}]}
+PASS marcus + alex [lotus]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS marcus + alex [lotus]: skeletons posed away from bind pose {"A":[106.3,17],"B":[78.6,16]}
+PASS marcus + alex [lotus]: loop is animating (action time advances, hips + thigh change) {"times":[0.4,0,0,0.1,0.2,0.2,0.3,0.3,0.3,0.417],"hipSpread":2.6307,"thighSpread":0.118}
+PASS marcus + alex [lotus]: neither character is in a T-pose clip []
+PASS marcus + alex [lotus_swap]: Lotus item enabled at charm 100
+PASS marcus + alex [lotus_swap]: Lotus item has no PLACEHOLDER tag "5💞 Lotu  ( tanding)"
+PASS marcus + alex [lotus_swap]: player plays lotus_male, NPC plays lotus_female {"A":"lotus_male","B":"lotus_female"}
+PASS marcus + alex [lotus_swap]: both lotus actions at weight ~1 {"A":[{"clip":"lotus_male","w":1}],"B":[{"clip":"lotus_female","w":1}]}
+PASS marcus + alex [lotus_swap]: poseWeight > 0.5 (not bind pose) {"A":1,"B":1}
+PASS marcus + alex [lotus_swap]: skeletons posed away from bind pose {"A":[89.6,16],"B":[106.3,16]}
+PASS marcus + alex [lotus_swap]: loop is animating (action time advances, hips + thigh change) {"times":[0.3,0.4,0,0,0.1,0.2,0.2,0.3,0.3,0.4],"hipSpread":2.6656,"thighSpread":0.118}
+PASS marcus + alex [lotus_swap]: neither character is in a T-pose clip []
+PASS every character retargeted both lotus clips ["rose:2","michelle:2","alex:2","jade:2"]
+PASS no console errors []
+ALL PASS
+EXIT 0

@@ -1,0 +1,56 @@
+
+> rose-game@0.1.0 dev
+> vite --host 127.0.0.1 --port 5173
+
+
+  VITE v8.4.2  ready in 212 ms
+
+  ➜  Local:   http://127.0.0.1:5173/
+8:11:34 PM [vite] (client) page reload src/face.js
+8:11:34 PM [vite] (client) page reload src/character.js
+8:16:14 PM [vite] (client) page reload src/character.js
+8:24:52 PM [vite] (client) page reload src/character.js
+8:24:52 PM [vite] (client) page reload src/retarget.js
+9:25:26 PM [vite] (client) page reload src/retarget.js
+9:25:26 PM [vite] (client) page reload src/character.js
+9:25:26 PM [vite] (client) page reload src/game.js
+9:25:26 PM [vite] (client) hmr update /src/style.css?direct
+9:28:44 PM [vite] (client) page reload src/character.js
+9:30:43 PM [vite] (client) page reload src/retarget.js
+9:30:43 PM [vite] (client) page reload src/character.js
+9:36:55 PM [vite] (client) page reload src/retarget.js
+9:50:03 PM [vite] (client) page reload src/game.js
+5:59:46 AM [vite] (client) page reload src/character.js
+5:59:46 AM [vite] (client) page reload src/quality.js
+5:59:46 AM [vite] (client) page reload src/game.js
+6:14:31 AM [vite] (client) page reload src/character.js
+2:29:45 PM [vite] (client) [console.warn] THREE.Material: parameter 'map' has value of undefined.
+2:29:58 PM [vite] (client) [console.warn] THREE.Material: parameter 'map' has value of undefined.
+2:29:59 PM [vite] (client) [console.warn] THREE.Material: parameter 'map' has value of undefined.
+2:29:59 PM [vite] (client) [console.warn] THREE.Material: parameter 'map' has value of undefined.
+2:29:59 PM [vite] (client) [console.warn] THREE.Material: parameter 'map' has value of undefined.
+2:33:16 PM [vite] (client) page reload src/materials.js
+2:33:25 PM [vite] (client) page reload src/materials.js
+2:33:25 PM [vite] (client) page reload src/character.js
+3:38:19 PM [vite] (client) [console.error] THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .
+3:38:19 PM [vite] (client) [console.error] THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .
+3:38:19 PM [vite] (client) [console.error] THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.
+3:38:19 PM [vite] (client) [Unhandled error] Error: THREE.WebGLRenderer: Error creating WebGL context.
+ > new WebGLRenderer node_modules/three/build/three.module.js:16246:12
+ > src/game.js?t=1797276805896:23:18
+
+3:38:50 PM [vite] (client) [console.error] THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .
+3:38:50 PM [vite] (client) [console.error] THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .
+3:38:50 PM [vite] (client) [console.error] THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.
+3:38:50 PM [vite] (client) [Unhandled error] Error: THREE.WebGLRenderer: Error creating WebGL context.
+ > new WebGLRenderer node_modules/three/build/three.module.js:16246:12
+ > src/game.js?t=1797276805896:23:18
+
+3:39:21 PM [vite] (client) [console.error] THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .
+3:39:21 PM [vite] (client) [console.error] THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .
+3:39:21 PM [vite] (client) [console.error] THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.
+3:39:21 PM [vite] (client) [Unhandled error] Error: THREE.WebGLRenderer: Error creating WebGL context.
+ > new WebGLRenderer node_modules/three/build/three.module.js:16246:12
+ > src/game.js?t=1797276805896:23:18
+
+5:27:19 PM [vite] (client) page reload src/materials.js

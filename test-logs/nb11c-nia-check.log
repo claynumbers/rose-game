@@ -1,0 +1,23 @@
+nia as player {"id":"nia","springs":13,"missing":[],"jiggle":4,"faceMeshes":6,"available":42,"eyes":2,"hasAngry":true,"clips":["blended","belly","samba","hiphop","salsa","idle","walk","run","agree","headshake","sad_pose","sneak","dance_samba","lotus_female","lotus_male"],"h":1.72,"mats":["Skin","Dress","Hair","Gold","Eye","Face","Socket","Lashes","MouthInterior","Teeth","Brows"],"lotus":2}
+PASS nia as player: 13 spring bones (4 jiggle + 9 hair), none missing  [13,4,[]]
+PASS nia as player: face drives all 42 morphs + 2 eye bones + face_ext presets  [6,42,2,true]
+PASS nia as player: her 5 dances + both lotus clips  ["blended","belly","samba","hiphop","salsa","idle","walk","run","agree","headshake","sad_pose","sneak","dance_samba","lotus_female","lotus_male"]
+PASS nia as player: dress material (not latex)  ["Skin","Dress","Hair","Gold","Eye","Face","Socket","Lashes","MouthInterior","Teeth","Brows"]
+PASS nia as player: sensible height  1.72
+PASS nia as player: Rose unaffected by face_ext presets
+PASS nia as player: eye turn clamped (approx 10 up / 12 down / 14 side)  {"up":10,"down":12,"side":14}
+PASS nia as player: 5 dance emotes, no lotus  ["1Blended routine","2Belly dance","3Samba","4Hip hop","5Salsa","6Stop"]
+PASS nia as player: samba emote plays  "samba"
+PASS nia as player: no warnings mentioning nia  []
+PASS nia as player: no console errors  []
+nia as NPC {"id":"nia","springs":13,"missing":[],"jiggle":4,"faceMeshes":6,"available":42,"eyes":2,"hasAngry":true,"clips":["blended","belly","samba","hiphop","salsa","idle","walk","run","agree","headshake","sad_pose","sneak","dance_samba","lotus_female","lotus_male"],"h":1.72,"mats":["Skin","Dress","Hair","Gold","Eye","Face","Socket","Lashes","MouthInterior","Teeth","Brows"],"lotus":2}
+PASS nia as NPC: 13 spring bones (4 jiggle + 9 hair), none missing  [13,4,[]]
+PASS nia as NPC: face drives all 42 morphs + 2 eye bones + face_ext presets  [6,42,2,true]
+PASS nia as NPC: her 5 dances + both lotus clips  ["blended","belly","samba","hiphop","salsa","idle","walk","run","agree","headshake","sad_pose","sneak","dance_samba","lotus_female","lotus_male"]
+PASS nia as NPC: dress material (not latex)  ["Skin","Dress","Hair","Gold","Eye","Face","Socket","Lashes","MouthInterior","Teeth","Brows"]
+PASS nia as NPC: sensible height  1.72
+PASS nia as NPC: Rose unaffected by face_ext presets
+PASS nia as NPC: eye turn clamped (approx 10 up / 12 down / 14 side)  {"up":10,"down":12,"side":14}
+PASS nia as NPC: no warnings mentioning nia  []
+PASS nia as NPC: no console errors  []
+ALL PASS

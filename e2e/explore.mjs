@@ -1,0 +1,11 @@
+import { launch, startAs, st, sleep } from './lib.mjs';
+const { browser, page, errors } = await launch({ width: 1000, height: 640 });
+await startAs(page, 'rose');
+await page.evaluate(() => window.__game.setCam(0, 0.15, 2.8));
+await sleep(2500); await page.screenshot({ path: '/tmp/e_idle.png' });
+await page.keyboard.down('KeyW'); await sleep(2500); await page.screenshot({ path: '/tmp/e_walk.png' });
+console.log(JSON.stringify((await st(page)).player), JSON.stringify(await page.evaluate(() => window.__game.jiggle())));
+await page.keyboard.up('KeyW');
+await page.evaluate(() => window.__game.setCam(Math.PI * 0.8, 0.1, 2.4)); await sleep(1500); await page.screenshot({ path: '/tmp/e_front.png' });
+console.log('errors', errors);
+await browser.close();

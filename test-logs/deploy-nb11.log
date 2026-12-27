@@ -1,0 +1,18 @@
+
+> rose-game@0.1.0 build
+> vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 35 modules transformed.
+rendering chunks...
+computing gzip size...
+build-output/index.html                                 2.73 kB │ gzip:   1.13 kB
+build-output/assets/basis_transcoder-o4Hde_L7.js       57.52 kB
+build-output/assets/basis_transcoder-VXdx5NbI.wasm    527.33 kB │ gzip: 248.94 kB
+build-output/assets/index-DuvOc1eE.css                  5.26 kB │ gzip:   1.86 kB
+build-output/assets/index-DfUHklzH.js               1,113.12 kB │ gzip: 338.58 kB
+
+✓ built in 360ms
+removing stale: assets/index-NOHgK3EL.js
+Deployed: https://138-197-108-128.sslip.io/  (user: player)
