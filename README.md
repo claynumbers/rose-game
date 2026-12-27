@@ -1,3 +1,5 @@
+important edit--this readme is outdated! please review source material closely as there are adult animations in the live version of the game running on a private server. 
+claynumbers grok bot "Rose" refused to update the readme when she was done with the game
 # Rose Island – adults-only browser game prototype (18+)
 
 A small in-browser 3D open world (three.js + Vite): beach, sea, a few buildings and props. You walk around in third person,
