@@ -1510,8 +1510,25 @@
               "gravity": 1,
               "length": 0.1
             }
+          },
+          {
+            "kind": "hair",
+            "label": "hair",
+            "bones": [
+              "Hair0",
+              "Hair1"
+            ],
+            "params": {
+              "freq": 4,
+              "zeta": 0.53,
+              "maxDeg": 8,
+              "gain": 0.75,
+              "gravity": 1,
+              "stretch": 0
+            }
           }
-        ]
+        ],
+        "hairStrength": 1
       },
       "npc": {
         "home": [
@@ -1593,8 +1610,25 @@
               "gravity": 1,
               "length": 0.1
             }
+          },
+          {
+            "kind": "hair",
+            "label": "hair",
+            "bones": [
+              "Hair0",
+              "Hair1"
+            ],
+            "params": {
+              "freq": 5,
+              "zeta": 0.62,
+              "maxDeg": 5,
+              "gain": 0.65,
+              "gravity": 1,
+              "stretch": 0
+            }
           }
-        ]
+        ],
+        "hairStrength": 1
       },
       "npc": {
         "home": [
@@ -1676,8 +1710,26 @@
               "gravity": 1,
               "length": 0.1
             }
+          },
+          {
+            "kind": "hair",
+            "label": "hair",
+            "bones": [
+              "Hair0",
+              "Hair1",
+              "Hair2"
+            ],
+            "params": {
+              "freq": 3.2,
+              "zeta": 0.48,
+              "maxDeg": 11,
+              "gain": 0.82,
+              "gravity": 1,
+              "stretch": 0
+            }
           }
-        ]
+        ],
+        "hairStrength": 1
       },
       "npc": {
         "home": [
