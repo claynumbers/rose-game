@@ -34,6 +34,17 @@ for(const c of roster.characters.filter(c=>['max','olivia','sam','kira'].include
    });
    if(count<1)throw Error('Unweighted hair bone '+c.id+' '+name);
  }
+ // These four atlases have small separate UV islands. A long UV edge
+ // indicates that simplification joined unrelated parts of the texture.
+ root.traverse(m=>{
+   if(!m.isSkinnedMesh)return;
+   const uv=m.geometry.attributes.uv, ix=m.geometry.index.array;
+   for(let i=0;i<ix.length;i++){
+     const a=ix[i], b=ix[i%3===2?i-2:i+1];
+     const span=Math.max(Math.abs(uv.getX(a)-uv.getX(b)),Math.abs(uv.getY(a)-uv.getY(b)));
+     if(!(span<=.1))throw Error('UV seam crossed '+c.id+' '+i+' '+span);
+   }
+ });
  const target=rig(root), springs=new SpringSystem(root,undefined,c.springs);
  if(Object.keys(target.roles).length<22||springs.springs.length!==(c.id==='sam'?7:6))throw Error(c.id+JSON.stringify(Object.keys(target.roles)));
  for(const source of json('animation-library').sources.slice(0,2)){
