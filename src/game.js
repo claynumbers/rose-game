@@ -1,3 +1,4 @@
+import {poseDuet,releaseDuet,supportsDuet} from './duet.js';
 import * as Talk from './talk.js';
 import * as THREE from 'three';
 import { buildWorld, groundY, BOUNDS } from './world.js';
@@ -399,7 +400,7 @@ function renderMenu() {
   } else {
     for (const it of cfg.intimate) {
       const why = intimateWhy(it, a); n++;
-      h += '<button class="mbtn" data-n="' + n + '" data-act="' + it.id + '"' + (why ? ' disabled' : '') + '><span><span class="n">' + n + '</span>' + it.icon + ' ' + it.label + (it.placeholder ? '<span class="tagph">PLACEHOLDER</span>' : '') + '</span><small>' + (why || '') + '</small></button>';
+      h += '<button class="mbtn" data-n="' + n + '" data-act="' + it.id + '"' + (why ? ' disabled' : '') + '><span><span class="n">' + n + '</span>' + it.icon + ' ' + it.label + '</span><small>' + (why || '') + '</small></button>';
     }
     n++; h += '<button class="mbtn" data-n="' + n + '" data-act="__back"><span><span class="n">' + n + '</span>◂ Back</span></button>';
   }
@@ -428,7 +429,7 @@ function pick(id) {
 function menuSig() { const m = G.menu, st = m.a.st; return [m.sub, Math.floor(st.charm), Math.floor(st.mood), G.save.gifts, ...G.cfg.social.map(a => Soc.blockReason(a, st, G.save, G.save.gameTime) || ''), ...G.cfg.intimate.map(i => intimateWhy(i, m.a) || '')].join('|'); }
 setInterval(() => { if (G.menu && G.running && !G.paused && menuSig() !== G.menu.sig) renderMenu(); }, 400);
 
-// ---------- pair (intimate / placeholder) animations ----------
+// ---------- pair (intimate) animations ----------
 function startPair(npc, it) {
   const P = G.player, off = it.offset || { forward: 0.8, right: 0, yawDeg: 180 };
   const h = Math.atan2(npc.x - P.x, npc.z - P.z); const f = [Math.sin(h), Math.cos(h)], r = [-Math.cos(h), Math.sin(h)];
@@ -443,7 +444,7 @@ function startPair(npc, it) {
   const pa = P.ch.play(it.A, { loop: true, fade: 0.35, restart: true }), pb = npc.ch.play(it.B, { loop: true, fade: 0.35, restart: true });
   if (it.faceA) P.ch.setExpression(it.faceA, 600); if (it.faceB) npc.ch.setExpression(it.faceB, 600);
   P.anim = npc.anim = { until: 1e9 }; G.pair = { npc, it, clipA: pa, clipB: pb, t0: G.clock };
-  $('pairbar').innerHTML = '<b>' + it.icon + ' ' + it.label + '</b> with ' + npc.name + (it.placeholder ? '<small>PLACEHOLDER – ' + (it.placeholderNote || 'stand-in clips') + ' (A: ' + pa + ' / B: ' + pb + ')</small>' : '') + '<small>Press E or Esc to stop</small>';
+  $('pairbar').innerHTML = '<b>' + it.icon + ' ' + it.label + '</b> with ' + npc.name + '<small>Press E or Esc to stop</small>';
   const controls = document.createElement('div'); controls.className = 'pair-controls';
   for (const [label,fn] of [['Previous',()=>cyclePair(-1)],['Stop',()=>stopPair()],['Next',()=>cyclePair(1)]]) {
     const b = document.createElement('button'); b.textContent = label; b.onclick = fn; controls.append(b);
@@ -475,7 +476,7 @@ function cyclePair(direction) {
   if (next && next.id !== pair.it.id) { stopPair(false); startPair(pair.npc,next); }
 }
 function stopPair(reward = true) {
-  removePairProp(); const p = G.pair; if (!p) return; for (const a of [G.player, p.npc]) { a.lock = null; a.anim = null; a.ch.setExpression('neutral', 0.01); } p.npc.timer = 2; p.npc.state = 'idle'; G.pair = null; hide('pairbar');
+  releaseDuet(G.pair); removePairProp(); const p = G.pair; if (!p) return; for (const a of [G.player, p.npc]) { a.lock = null; a.anim = null; a.ch.setExpression('neutral', 0.01); } p.npc.timer = 2; p.npc.state = 'idle'; G.pair = null; hide('pairbar');
   if (reward) p.npc.st.mood = Math.min(100, p.npc.st.mood + 6); persist();
 }
 function lockStep(a, h) { const l = a.lock; l.t = Math.min(1, l.t + h / 0.6); const k = l.t * l.t * (3 - 2 * l.t), s = Math.min(1, 6 * h);
@@ -502,7 +503,7 @@ function emoteList(ch) {
   if (ch.def.emotes) return ch.def.emotes.filter(ok);
   return [...ch.clips.keys()].filter(n => !['idle', 'walk', 'run'].includes(n)).map(n => ({ label: n, clip: n })).filter(ok);
 }
-function intimateWhy(it, npc) { return Soc.intimateBlock(it, npc.st, G.cfg, { player: G.player.ch.def, npc: npc.ch.def }); }
+function intimateWhy(it, npc) { if(it.duet && (!supportsDuet(G.player.ch)||!supportsDuet(npc.ch)))return "needs paired rig"; return Soc.intimateBlock(it, npc.st, G.cfg, { player: G.player.ch.def, npc: npc.ch.def }); }
 function openEmotes() {
   const list = emoteList(G.player.ch); if (!list.length) { toast('No emotes for this character'); return; }
   let h = '<h3>Emotes</h3>'; list.forEach((e, i) => { h += '<button class="mbtn" data-n="' + (i + 1) + '" data-i="' + i + '"><span><span class="n">' + (i + 1) + '</span>' + e.label + '</span></button>'; });
@@ -553,7 +554,20 @@ function stepFixed(h) {
     const A = acts[i], B = acts[j]; if (A.lock || B.lock) continue; const dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz), m = 0.6;
     if (d < m && d > 1e-4) { const p = (m - d) / 2, ux = dx / d, uz = dz / d; A.x -= ux * p; A.z -= uz * p; B.x += ux * p; B.z += uz * p; A.sync(); B.sync(); }
   }
-  for (const a of acts) if (a.ch.springs) a.ch.fixedStep(h);
+  const duet=G.pair?.it.duet ? G.pair : null;
+  if(duet){
+    releaseDuet(duet);
+    for(const a of [P,duet.npc]){
+      a.ch.mixer.update(h);
+      a.ch.root.updateMatrixWorld(true);
+    }
+    poseDuet(duet,P,G.clock);
+    for(const a of [P,duet.npc]){
+      a.ch.root.updateMatrixWorld(true);
+      a.ch.springs.step(h);
+    }
+  }
+  for (const a of acts) if (a.ch.springs && !(duet && (a===P||a===duet.npc))) a.ch.fixedStep(h);
 }
 
 // ---------- camera ----------

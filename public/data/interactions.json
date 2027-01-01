@@ -1,5 +1,5 @@
 {
- "_readme": "Data-driven interaction registry. Edit freely; no code changes needed. Animation fields are lists of candidate clip names (logical names from the character's animMap / library, or raw clip names) - first one the character has wins, else idle. 'placeholder: true' entries use non-explicit stand-in clips until real animations are supplied.",
+ "_readme": "Data-driven interaction registry. Edit freely; no code changes needed. Animation fields are lists of candidate clip names (logical names from the character's animMap / library, or raw clip names) - first one the character has wins, else idle.",
  "intimateThreshold": 60,
  "intimateMinMood": -25,
  "social": [
@@ -159,90 +159,70 @@
  ],
  "intimate": [
   {
-   "id": "hug",
-   "label": "Hug",
-   "icon": "🤗",
-   "placeholder": true,
+   "id": "duet_sway",
+   "duet": "sway",
+   "label": "Slow dance",
+   "icon": "🎶",
    "minCharm": 60,
    "duration": 0,
-   "placeholderNote": "uses 'agree' nod clips until real hug animations are supplied",
    "A": [
-    "agree"
+    "idle"
    ],
    "B": [
-    "agree"
+    "idle"
    ],
-   "offset": {
-    "forward": 0.62,
-    "right": 0,
-    "yawDeg": 180
-   }
-  },
-  {
-   "id": "walk_together",
-   "label": "Walk together",
-   "icon": "🚶",
-   "placeholder": true,
-   "minCharm": 60,
-   "duration": 0,
-   "placeholderNote": "walk-in-place side by side",
-   "A": [
-    "walk"
-   ],
-   "B": [
-    "walk"
-   ],
-   "offset": {
-    "forward": 0,
-    "right": 0.75,
-    "yawDeg": 0
-   }
-  },
-  {
-   "id": "dance_together",
-   "label": "Dance together",
-   "icon": "💃",
-   "placeholder": true,
-   "minCharm": 65,
-   "duration": 0,
-   "placeholderNote": "face-to-face dance clips",
-   "A": [
-    "salsa",
-    "dance_samba"
-   ],
-   "B": [
-    "dance_samba"
-   ],
-   "offset": {
-    "forward": 1.1,
-    "right": 0,
-    "yawDeg": 180
-   },
    "faceA": "smile",
-   "faceB": "smile"
+   "faceB": "smile",
+   "offset": {
+    "forward": 0.59,
+    "right": 0,
+    "yawDeg": 180,
+    "meet": true
+   }
   },
   {
-   "id": "dance_battle",
-   "label": "Dance-off",
-   "icon": "🔥",
-   "placeholder": true,
-   "minCharm": 70,
+   "id": "duet_embrace",
+   "duet": "embrace",
+   "label": "Close embrace",
+   "icon": "🤍",
+   "minCharm": 60,
    "duration": 0,
-   "placeholderNote": "side-by-side dance clips",
    "A": [
-    "hiphop",
-    "dance_samba"
+    "idle"
    ],
    "B": [
-    "dance_samba"
+    "idle"
    ],
+   "faceA": "smile",
+   "faceB": "smile",
    "offset": {
-    "forward": 0.1,
-    "right": 1.2,
-    "yawDeg": 0
-   },
-   "faceA": "smirk",
-   "faceB": "smile"
+    "forward": 0.36,
+    "right": 0,
+    "yawDeg": 180,
+    "meet": true
+   }
+  },
+  {
+   "id": "duet_cheek",
+   "duet": "cheek",
+   "label": "Cheek caress",
+   "icon": "💗",
+   "minCharm": 60,
+   "duration": 0,
+   "A": [
+    "idle"
+   ],
+   "B": [
+    "idle"
+   ],
+   "faceA": "smile",
+   "faceB": "smile",
+   "offset": {
+    "forward": 0.46,
+    "right": 0,
+    "yawDeg": 180,
+    "meet": true
+   }
   },
   {
    "id": "lotus",

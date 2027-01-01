@@ -45,4 +45,28 @@ try{
  const phase=await page.evaluate(()=>window.__game.G.save.everybodyTalks.taylor.event.phase);
  if(phase!=='check')throw Error('Rumor did not advance');
  console.log('Everybody Talks mobile conversation passed');
+ await page.evaluate(()=>{
+   const g=window.__game.G;
+   if(g.cfg.intimate.some(it=>it.placeholder))throw Error('Placeholder in menu');
+   g.menu.a.st.charm=100;g.menu.a.st.mood=80;
+ });
+ await page.locator('[data-act="__intimate"]:enabled').tap({timeout:25000});
+ await page.locator('[data-act="duet_sway"]').tap({timeout:25000});
+ for(const mode of ['sway','embrace','cheek']){
+   await page.waitForFunction(m=>{
+     const g=window.__game.G,p=g.pair;
+     return p?.it.duet===m && g.clock-p.t0>1.1 && p.saved?.size===16;
+   },mode,{timeout:60000});
+   await page.evaluate(()=>{
+     const p=window.__game.G.pair;
+     for(const bone of p.saved.keys())if(!bone.matrixWorld.elements.every(Number.isFinite))throw Error('Invalid duet pose');
+   });
+   if(mode==='cheek')break;
+   await page.getByRole('button',{name:'Next',exact:true}).tap();
+ }
+ await page.getByRole('button',{name:'Previous',exact:true}).tap();
+ if(await page.evaluate(()=>window.__game.state().pair)!=='duet_embrace')throw Error('Previous failed');
+ await page.getByRole('button',{name:'Stop',exact:true}).tap();
+ if(await page.evaluate(()=>window.__game.state().pair))throw Error('Stop failed');
+ console.log('Paired interactions and cycling passed');
 } finally {await browser.close()}
