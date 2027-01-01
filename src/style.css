@@ -103,8 +103,11 @@ body.touchui #select .panel{touch-action:pan-y}
 
 #pairbar .pair-controls button{margin:0;padding:6px 9px;min-width:44px}
 #pairbar small{margin:3px 0 7px;font-size:11px}
-#restore-view{display:none;position:fixed;z-index:31;bottom:max(12px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));width:44px;height:44px;padding:0;border-radius:50%;background:#100e1866;border:1px solid #ffffff60}
-.clean-view #restore-view{display:grid;place-items:center}
+#mini-controls{display:none;position:fixed;z-index:31;bottom:max(10px,env(safe-area-inset-bottom));right:max(10px,env(safe-area-inset-right));gap:2px;pointer-events:none}
+.clean-view #mini-controls{display:flex}
+#mini-controls button{pointer-events:auto;touch-action:manipulation;display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;color:#fff;background:radial-gradient(circle,#100e1855 15px,transparent 16px);opacity:.68}
+#mini-controls svg{filter:drop-shadow(0 1px 2px #0009)}
+#mini-controls button:is(:active,:focus-visible){opacity:1;background-color:#100e1855}
 .clean-view :is(#hud,#tags,#toast,#prompt,#pairbar,#touch,#invitation,#buzz){display:none!important}
 @media(max-width:480px),(max-height:480px){
   body #pairbar{padding:8px;width:max-content;max-width:calc(100% - 20px)}

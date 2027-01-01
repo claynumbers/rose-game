@@ -457,7 +457,21 @@ restoreView.id = 'restore-view';
 restoreView.setAttribute('aria-label', 'Show controls');
 restoreView.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
 restoreView.onclick = () => cleanView(false);
-document.body.append(restoreView);
+const miniControls = document.createElement('div');
+miniControls.id = 'mini-controls';
+miniControls.setAttribute('role','group');
+miniControls.setAttribute('aria-label','Animation controls');
+for (const [label, direction] of [['Previous animation', -1], ['Next animation', 1]]) {
+  const arrow = document.createElement('button');
+  arrow.type = 'button';
+  arrow.setAttribute('aria-label', label);
+  const path = direction < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7';
+  arrow.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+  arrow.onclick = () => cyclePair(direction);
+  miniControls.append(arrow);
+}
+miniControls.append(restoreView);
+document.body.append(miniControls);
 function cleanView(hidden) {
   document.body.classList.toggle('clean-view', hidden);
 }

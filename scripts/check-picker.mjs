@@ -120,6 +120,19 @@ try{
  await touch('touchEnd',[]);
  await page.waitForFunction(initial=>window.__game.G.pair.view.free.pos.y!==initial,JSON.parse(start)[0].free.pos.y);
  const before=await framing();
+ await page.getByRole('button',{name:'Hide',exact:true}).tap();
+ for(const name of ['Next animation','Previous animation']){
+   const arrow=page.getByRole('button',{name,exact:true});
+   const box=await arrow.boundingBox();
+   if(!box||box.width<44||box.height<44||box.x+box.width>430||box.y+box.height>729)throw Error('Mini control outside safe bounds');
+   await arrow.tap();
+   const id=await page.evaluate(()=>window.__game.state().pair);
+   if(!id || (id==='local_0')!==name.startsWith('Previous'))throw Error('Hidden cycle failed');
+   if(await page.locator('#pairbar').isVisible() || await framing()!==before)throw Error('Hidden cycle disturbed the view');
+ }
+ await page.getByRole('button',{name:'Show controls'}).tap();
+ if(await page.locator('#mini-controls').isVisible())throw Error('Mini controls still visible');
+ console.log('Hidden animation cycling and free camera lock passed');
  if(before===start)throw Error('Free camera did not move');
  await page.getByRole('button',{name:'Next',exact:true}).tap();
  if(await framing()!==before || await page.evaluate(()=>window.__game.state().pair)==='local_0')throw Error('Next changed framing or failed');
