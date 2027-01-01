@@ -101,7 +101,26 @@ try{
    const {pair,player,cam}=window.__game.G;
    return JSON.stringify([pair.view,player.lock.heading,cam.yaw,cam.pitch,cam.dist]);
  });
+ const orbit=await framing();
+ await page.waitForFunction(()=>{
+   const g=window.__game.G, t=g.cam.t, goal=t.clone().set(0,0,0);
+   for(const a of [g.player,g.pair.npc]){
+     const b=a.ch.roles;
+     goal.addScaledVector(b.hips.getWorldPosition(t.clone()),.2);
+     goal.addScaledVector((b.spine2||b.spine1||b.neck||b.head).getWorldPosition(t.clone()),.3);
+   }
+   return goal.distanceTo(t)<.12;
+ },null,{timeout:45000});
+ await page.getByRole('button',{name:'Free Cam',exact:true}).tap();
+ const start=await framing();
+ const session=await page.context().newCDPSession(page);
+ const touch=(type,points)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y],id)=>({x,y,id}))});
+ await touch('touchStart',[[100,225],[230,225]]);
+ await touch('touchMove',[[110,260],[310,260]]);
+ await touch('touchEnd',[]);
+ await page.waitForFunction(initial=>window.__game.G.pair.view.free.pos.y!==initial,JSON.parse(start)[0].free.pos.y);
  const before=await framing();
+ if(before===start)throw Error('Free camera did not move');
  await page.getByRole('button',{name:'Next',exact:true}).tap();
  if(await framing()!==before || await page.evaluate(()=>window.__game.state().pair)==='local_0')throw Error('Next changed framing or failed');
  await page.getByRole('button',{name:'Previous',exact:true}).tap();
@@ -112,6 +131,9 @@ try{
    if(await framing()!==before)throw Error(word+' changed framing');
    if(!(await page.evaluate(()=>window.__game.G.pair.clipA.startsWith('rp_private_'))))throw Error('Pair import fallback');
  }
+ await page.getByRole('button',{name:'Recenter',exact:true}).tap();
+ if(await framing()!==orbit)throw Error('Orbit settings lost');
+ console.log('Torso focus, free camera, touch movement and recenter passed');
  await page.getByRole('button',{name:'Stop',exact:true}).tap();
  console.log('Automatic animation load, playback, swapping and cycling passed');
 } finally {await browser.close()}

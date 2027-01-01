@@ -110,3 +110,11 @@ body.touchui #select .panel{touch-action:pan-y}
   body #pairbar{padding:8px;width:max-content;max-width:calc(100% - 20px)}
   #pairbar .pair-controls button{font-size:13px;padding:5px 6px;flex:1;white-space:nowrap}
 }
+
+#pairbar .pair-controls{flex-wrap:wrap}
+#pairbar #pair-camera{color:var(--ac2)}
+#pairbar #pair-camera[aria-pressed=true]{background:#813961;color:white}
+@media(max-width:400px){
+  #pairbar .pair-controls button{padding-inline:4px;font-size:12px}
+}
+@media(max-height:480px){#pairbar{max-height:75dvh;overflow-y:auto;touch-action:pan-y}}

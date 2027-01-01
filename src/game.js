@@ -179,16 +179,29 @@ const ptrs = new Map(); let pinch = 0;
 renderer.domElement.style.touchAction = 'none';
 renderer.domElement.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); renderer.domElement.setPointerCapture(e.pointerId); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); } });
 renderer.domElement.addEventListener('pointermove', e => { const p = ptrs.get(e.pointerId); if (!p) return;
+  const free=G.pair?.view.free;
+  const dx=e.clientX-p.x, dy=e.clientY-p.y;
+  if (free && ptrs.size===1) {
+    if (e.shiftKey) translateFree(free,-dx*.004,dy*.004,0);
+    else {
+      const speed=e.pointerType==='touch' ? .005 : .003;
+      free.yaw-=dx*speed;
+      free.pitch=THREE.MathUtils.clamp(free.pitch-dy*speed,-1.52,1.52);
+    }
+    p.x=e.clientX; p.y=e.clientY; return;
+  }
   if (ptrs.size >= 2) {
     if (G.pair && ptrs.size === 2) {
       // Half of each pointer delta is the movement of their midpoint.
       const v = G.pair.view;
-      v.height = THREE.MathUtils.clamp(v.height + (e.clientY - p.y) * G.cam.dist * .5 / innerHeight, .25, 1.9);
+      if (free) translateFree(free,-dx/innerHeight,dy/innerHeight,0);
+      else v.lift=THREE.MathUtils.clamp(v.lift+dy*G.cam.dist*.5/innerHeight,-1.2,1.2);
     }
-    p.x = e.clientX; p.y = e.clientY; const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); G.cam.dist = THREE.MathUtils.clamp(G.cam.dist - (d - pinch) * 0.012, 1.4, 9); pinch = d; return; }
+    p.x = e.clientX; p.y = e.clientY; const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (free) translateFree(free,0,0,(d-pinch)*.009);
+    else G.cam.dist = THREE.MathUtils.clamp(G.cam.dist - (d - pinch) * 0.012, 1.4, 9); pinch = d; return; }
   const k = e.pointerType === 'touch' ? 0.008 : 0.006; G.cam.yaw -= (e.clientX - p.x) * k; G.cam.pitch = THREE.MathUtils.clamp(G.cam.pitch + (e.clientY - p.y) * k * 0.85, -0.15, 1.2); p.x = e.clientX; p.y = e.clientY; });
 const ptrUp = e => { ptrs.delete(e.pointerId); }; renderer.domElement.addEventListener('pointerup', ptrUp); renderer.domElement.addEventListener('pointercancel', ptrUp);
-renderer.domElement.addEventListener('wheel', e => { G.cam.dist = THREE.MathUtils.clamp(G.cam.dist + e.deltaY * 0.003, 1.4, 9); e.preventDefault(); }, { passive: false });
+renderer.domElement.addEventListener('wheel', e => { if(G.pair?.view.free) translateFree(G.pair.view.free,0,0,-e.deltaY*.003); else G.cam.dist = THREE.MathUtils.clamp(G.cam.dist + e.deltaY * 0.003, 1.4, 9); e.preventDefault(); }, { passive: false });
 function togglePause(force) {
   $('outing-info').textContent = [$('passport-title'),$('passport-stamps'),$('passport-goals')].map(e=>e.textContent).join(' · ');
   const diary=gossipBook();
@@ -456,7 +469,7 @@ function startPair(npc, it, swap=false, variant=0, view=null) {
   
   const P = G.player, off = swap ? {...it.offset,forward:-it.offset.forward} : it.offset || { forward: 0.8, right: 0, yawDeg: 180 };
   // Keep one stage even when a negative offset puts B behind A.
-  view ??= { x:(P.x+npc.x)/2, z:(P.z+npc.z)/2, heading:Math.atan2(npc.x-P.x,npc.z-P.z), height:1.0 };
+  view ??= { x:(P.x+npc.x)/2, z:(P.z+npc.z)/2, heading:Math.atan2(npc.x-P.x,npc.z-P.z), lift:0, free:null };
   const h=view.heading, sin=Math.sin(h), cos=Math.cos(h);
   const dx=(sin*off.forward-cos*(off.right??0))/2;
   const dz=(cos*off.forward+sin*(off.right??0))/2;
@@ -468,10 +481,12 @@ function startPair(npc, it, swap=false, variant=0, view=null) {
   P.anim = npc.anim = { until: 1e9 }; G.pair = { view, npc, it, swap,variant,clipA: pa, clipB: pb, t0: G.clock };
   $('pairbar').innerHTML = '<b>' + it.icon + ' ' + it.label + '</b> with ' + npc.name + '<small>Drag to orbit · Pinch to zoom · Two fingers to lift</small>';
   const controls = document.createElement('div'); controls.className = 'pair-controls';
-  for (const [label,fn] of [['Previous',()=>cyclePair(-1)],['Stop',()=>stopPair()],['Next',()=>cyclePair(1)],['Hide',()=>cleanView(true)]]) {
+  for (const [label,fn] of [['Previous',()=>cyclePair(-1)],['Stop',()=>stopPair()],['Next',()=>cyclePair(1)],['Hide',()=>cleanView(true)],['Free Cam',()=>toggleCamera(view)]]) {
     const b = document.createElement('button'); b.textContent = label; b.onclick = fn; controls.append(b);
   }
   $('pairbar').append(controls);
+  controls.lastElementChild.id='pair-camera';
+  cameraHint(view);
   if(keys){
     const extra=document.createElement('div');extra.className='pair-controls local-controls';
     const variants=['Loop','Finish','Pose 1','Pose 2'];
@@ -623,10 +638,66 @@ function stepFixed(h) {
 
 // ---------- camera ----------
 const _ray = new THREE.Raycaster(), _dir = new THREE.Vector3(), _o = new THREE.Vector3();
+function cameraHint(view) {
+  const button=$('pair-camera');
+  button.textContent=view.free?'Recenter':'Free Cam';
+  button.setAttribute('aria-pressed',String(!!view.free));
+  $('pairbar').querySelector('small').textContent=TC.visible
+    ? (view.free?'Drag to look · Two fingers to pan · Pinch to move':'Drag to orbit · Pinch to zoom · Two fingers to lift')
+    : (view.free?'Drag to look · Shift-drag to pan · Scroll to move':'Drag to orbit · Scroll to zoom');
+}
+function toggleCamera(view) {
+  if(view.free) {
+    view.free=null;
+    view.lift=0;
+  } else {
+    // Start exactly where orbit left the lens, including floor corrections.
+    const back=camera.position.clone().sub(G.cam.t).normalize();
+    view.free={pos:camera.position.clone(),yaw:Math.atan2(back.x,back.z),
+      pitch:Math.asin(back.y),focus:camera.position.distanceTo(G.cam.t)};
+  }
+  cameraHint(view);
+}
+function translateFree(f,right,up,forward) {
+  const x=Math.sin(f.yaw), z=Math.cos(f.yaw), cp=Math.cos(f.pitch), sp=Math.sin(f.pitch);
+  f.pos.x+=right*z-x*(up*sp+forward*cp);
+  f.pos.y+=up*cp-forward*sp;
+  f.pos.z-=right*x+z*(up*sp+forward*cp);
+}
+const torsoMid=new THREE.Vector3(), jointPos=new THREE.Vector3(), freeAim=new THREE.Vector3();
+function pairFocus(pair) {
+  torsoMid.set(0,0,0);
+  for(const actor of [G.player,pair.npc]) {
+    const bones=actor.ch.roles;
+    const chest=bones.spine2||bones.spine1||bones.neck||bones.head;
+    if(!bones.hips||!chest) {
+      torsoMid.addScaledVector(jointPos.set(actor.x,groundY(actor.x,actor.z)+1.1,actor.z),.5);
+      continue;
+    }
+    torsoMid.addScaledVector(bones.hips.getWorldPosition(jointPos),.2);
+    torsoMid.addScaledVector(chest.getWorldPosition(jointPos),.3);
+  }
+  return torsoMid;
+}
 function updateCamera(dt) {
   const P = G.player, c = G.cam; let tx = P.x, tz = P.z, ty = groundY(P.x, P.z) + 1.35;
-  if (G.pair) { const v=G.pair.view; tx=v.x; tz=v.z; ty=groundY(tx,tz)+v.height; } else if (G.menu) { tx = P.x * 0.6 + G.menu.a.x * 0.4; tz = P.z * 0.6 + G.menu.a.z * 0.4; }
-  const k = 1 - Math.exp(-7 * dt); c.t.x += (tx - c.t.x) * k; c.t.y += (ty - c.t.y) * k; c.t.z += (tz - c.t.z) * k;
+  if (G.pair) { 
+    const v=G.pair.view, f=v.free;
+    if(f) {
+      const step=dt*1.8, held=k=>Number(G.keys.has(k));
+      translateFree(f,step*(held('KeyD')-held('KeyA')),0,step*(held('KeyW')-held('KeyS')));
+      f.pos.y=Math.max(f.pos.y,groundY(f.pos.x,f.pos.z)+.12,world.WATER_Y+.12);
+      const cp=Math.cos(f.pitch);
+      freeAim.set(Math.sin(f.yaw)*cp,Math.sin(f.pitch),Math.cos(f.yaw)*cp).multiplyScalar(-f.focus).add(f.pos);
+      camera.position.copy(f.pos); camera.lookAt(freeAim); G.camHit=false;
+      return;
+    }
+    const target=pairFocus(G.pair);
+    tx=target.x; tz=target.z; ty=target.y+v.lift;
+  } else if (G.menu) { tx = P.x * 0.6 + G.menu.a.x * 0.4; tz = P.z * 0.6 + G.menu.a.z * 0.4; }
+  // Smooth large pose changes and damp small breathing motions.
+  const rate=G.pair ? (c.t.distanceToSquared(torsoMid)<.0064 && !G.pair.view.lift ? 1.2 : 5) : 7;
+  const k = 1 - Math.exp(-rate * dt); c.t.x += (tx - c.t.x) * k; c.t.y += (ty - c.t.y) * k; c.t.z += (tz - c.t.z) * k;
   if (G.pair) { tx=c.t.x; ty=c.t.y; tz=c.t.z; }
   const want = c.dist * (G.pair ? 1.25 : 1), cp = Math.cos(c.pitch);
   _dir.set(Math.sin(c.yaw) * cp, Math.sin(c.pitch), Math.cos(c.yaw) * cp).normalize();
@@ -636,7 +707,7 @@ function updateCamera(dt) {
   c.cur = c.cur === undefined ? allowed : (allowed < c.cur ? allowed : c.cur + (allowed - c.cur) * (1 - Math.exp(-4 * dt)));   // snap in, ease out
   const dist = c.cur;
   const px = tx + _dir.x * dist, pz = tz + _dir.z * dist; let py = ty + _dir.y * dist;
-  const floor = Math.max(groundY(px, pz) + 0.35, world.WATER_Y + 0.25); if (py < floor) py = floor;
+  const floor = Math.max(groundY(px, pz) + (G.pair ? .12 : .35), world.WATER_Y + (G.pair ? .12 : .25)); if (py < floor) py = floor;
   camera.position.set(px, py, pz); camera.lookAt(c.t); G.camHit = !!hit;
 }
 function idleCam() { G.idle = true; }
@@ -661,7 +732,7 @@ function frame(now) {
   for (const m of world.shells) if (m.visible) m.rotation.y += dt * 1.5;
   const t = G.menu || G.pair || G.paused ? null : nearest(), pr = $('prompt');
   if (t) { pr.innerHTML = (TC.visible ? '' : '<kbd>E</kbd> ') + (t.kind === 'npc' ? 'Talk to ' + t.a.name : 'Pick up shell'); show('prompt'); } else hide('prompt');
-  updatePairProp(); updateTags(); pipe.setDof(!!(G.menu || G.pair), G.cam.t); pipe.render(dt);
+  updatePairProp(); updateTags(); pipe.setDof(!!(G.menu || G.pair), G.pair?.view.free ? freeAim : G.cam.t); pipe.render(dt);
   if (G.running && Math.floor(G.save.gameTime) % 5 === 0 && !G.saved5) { G.saved5 = true; persist(); } else if (Math.floor(G.save.gameTime) % 5 !== 0) G.saved5 = false;
 }
 
