@@ -1,0 +1,40 @@
+name: Rose Island 3D build
+on:
+  push:
+    branches: [ci/rose-island-demo]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run test:social
+      - run: npm run test:passport
+      - run: npm run build
+      - name: Check packaged character assets
+        run: |
+          test -s build-output/index.html
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const root = 'build-output';
+          const roster = JSON.parse(fs.readFileSync(root+'/characters/roster.json','utf8'));
+          for (const c of roster.characters) {
+            const model = fs.readFileSync(root+c.model);
+            if (model.toString('ascii',0,4) !== 'glTF') throw Error('Invalid model: '+c.id);
+            console.log(c.id, model.length);
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rose-island-3d
+          path: build-output/
+          if-no-files-found: error
+          retention-days: 7
