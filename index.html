@@ -18,6 +18,15 @@
 
 <div id="menu" class="panel hidden"></div>
 <div id="emotes" class="panel hidden"></div>
+<section id="room-tools" class="hidden">
+  <strong id="room-title"></strong>
+  <button id="room-invite">Invite</button><button id="room-out">Check out</button>
+</section>
+<div id="room-guests" class="overlay hidden"><section class="panel center">
+  <div class="mrow"><h2>Private invitation</h2><button id="room-close">Cancel</button></div>
+  <p>Only the two of you will know. Stop to return to the street.</p>
+  <div id="guest-list"></div>
+</section></div>
 <div id="pairbar" class="hidden"></div>
 <div id="pause" class="overlay hidden"><div class="panel center">
   <h2>Paused</h2><nav class="maps" aria-label="Choose destination"><a data-map="island">Rose Island</a><a data-map="tokyo">東京 · Downtown Tokyo</a></nav><p id="outing-info"></p>

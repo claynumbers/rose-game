@@ -140,3 +140,12 @@ body.touchui #select .panel{touch-action:pan-y}
 .maps [aria-current]{border-color:#ff79ad;background:#653451;color:#fff}
 #menu [data-act=hotels]{color:#ffd3ea;background:linear-gradient(100deg,#742454,#38205f)}
 #menu [data-act^=suite-]{min-height:46px;align-items:center;color:#ffdcaa}
+
+#room-tools{position:fixed;z-index:28;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;background:#151126dc;border:1px solid #ffabb952;border-radius:18px;padding:4px 7px 4px 14px;width:max-content;max-width:96vw;font-size:13px}
+#room-title{color:#ffd7ad;max-width:37vw}
+#room-tools button,#room-guests button{min-height:44px;margin:2px;padding:7px 10px;white-space:nowrap}
+#room-invite{background:#923867}
+#room-guests .panel{width:min(94vw,410px);background:#1c1429}
+#room-guests h2{font-size:18px}
+#guest-list{max-height:55dvh;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+#guest-list button{margin:4px 0;white-space:normal}

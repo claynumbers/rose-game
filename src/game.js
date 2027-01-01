@@ -178,7 +178,7 @@ addEventListener('keydown', e => {
   if (/^Digit[1-9]$/.test(k)) { const btns = [...document.querySelectorAll('#menu button[data-n], #emotes button[data-n]')].filter(b => !b.disabled && b.offsetParent); const b = btns.find(b => b.dataset.n === k.slice(5)); if (b) b.click(); return; }
   G.keys.add(k);
 });
-function pressEsc() { if (!$('lovers').classList.contains('hidden')) return backToPause(); if (G.menu) closeMenu(); else if (!$('emotes').classList.contains('hidden')) hide('emotes'); else if (G.pair) stopPair(); else togglePause(); }
+function pressEsc() { if(!$('room-guests').classList.contains('hidden'))return dismissGuests(); if (!$('lovers').classList.contains('hidden')) return backToPause(); if (G.menu) closeMenu(); else if (!$('emotes').classList.contains('hidden')) hide('emotes'); else if (G.pair) stopPair(); else togglePause(); }
 function pressE() { if (!G.running || G.paused) return; if (G.pair) stopPair(); else if (G.menu) closeMenu(); else interact(); }
 function pressT() { if (!G.running || G.paused || G.menu || G.pair) return; $('emotes').classList.contains('hidden') ? openEmotes() : hide('emotes'); }
 const TC = createTouch({ onE: pressE, onT: pressT, onMenu: () => { if (G.running) pressEsc(); } });
@@ -266,6 +266,9 @@ function passportEvent(event) {
 
 // ---------- interaction ----------
 function nearest() {
+  if(stay)return null;
+  const entry=tokyo && world.doorAt(G.player.x,G.player.z);
+  if(entry)return {kind:'hotel',hotel:entry};
   let best = null, bd = 1e9; const p = G.player;
   for (const a of G.npcs) { const d = Math.hypot(a.x - p.x, a.z - p.z); if (d < 2.6 && d < bd && !a.lock) { best = { kind: 'npc', a }; bd = d; } }
   for (const m of world.shells) { if (!m.visible) continue; const d = Math.hypot(m.position.x - p.x, m.position.z - p.z); if (d < 1.7 && d < bd) { best = { kind: 'shell', m }; bd = d; } }
@@ -273,6 +276,7 @@ function nearest() {
 }
 function interact() {
   const t = nearest(); if (!t) return;
+  if(t.kind==='hotel'){checkIn(null,t.hotel);return}
   if (t.kind === 'shell') { t.m.visible = false; G.save.shells.push(t.m.userData.idx); G.save.gifts++; if (!passportEvent({ type: 'shell' })) toast((tokyo?'Found a gem':'Found a shell')+' – +1 gift 🎁'); }
   else openMenu(t.a);
 }
@@ -301,7 +305,7 @@ const residentName=id=>G.npcs.find(n=>n.id===id)?.name || 'Someone';
 const distanceTo=a=>Math.hypot(a.x-G.player.x,a.z-G.player.z);
 let nextCheck=0;
 function islandTick(){
- if(G.menu||G.pair||G.npcs.length<4)return;
+ if(stay||G.menu||G.pair||G.npcs.length<4)return;
  const b=gossipBook(),now=G.save.gameTime;
  const previous=b.event, old=b.news;
  const ids=G.npcs.slice().sort((a,c)=>distanceTo(a)-distanceTo(c)).map(a=>a.id);
@@ -579,18 +583,58 @@ function cleanView(hidden) {
   document.body.classList.toggle('clean-view', hidden);
 }
 let stay=null;
-function checkIn(npc,hotel){
-  stay={hotel,returnTo:[G.player,npc].map(a=>({a,x:a.x,z:a.z,h:a.heading}))};
-  world.hotel(hotel);
-  for(const [i,a] of [G.player,npc].entries()){
-    a.setPos(120,i ? .35 : -.35);a.ch.springs?.reset();
+function dismissGuests(){
+  hide('room-guests');G.paused=false;G.keys.clear();
+}
+$('room-close').onclick=dismissGuests;
+$('room-out').onclick=()=>{if(stay&&!G.pair&&!G.paused)checkOut()};
+$('room-invite').onclick=()=>{
+  if(!stay||G.pair||G.paused)return;
+  const list=$('guest-list');list.replaceChildren();
+  for(const a of [...G.npcs].sort((a,b)=>b.st.charm-a.st.charm)){
+    const available=G.cfg.intimate.filter(it=>!intimateWhy(it,a));
+    const b=document.createElement('button');b.className='mbtn';
+    const reason=love().partners[a.id]?.hurt?'Apologize first':a.st.charm<G.cfg.intimateThreshold?'Needs '+G.cfg.intimateThreshold+' charm':a.st.mood<G.cfg.intimateMinMood?'Not in the mood':'No available interactions';
+    b.disabled=!available.length;
+    b.textContent=a.name+' · '+a.st.charm+' charm · '+(b.disabled?reason:'Choose interaction ›');
+    b.onclick=()=>{
+      list.replaceChildren();
+      for(const it of available){
+        const choice=document.createElement('button');choice.className='mbtn';
+        choice.textContent=it.label+' with '+a.name;
+        choice.onclick=()=>{
+          if(!stay||intimateWhy(it,a))return;
+          dismissGuests();startPair(a,it,false,0,null,stay.hotel);
+        };
+        list.append(choice);
+      }
+      list.scrollTop=0;
+    };
+    list.append(b);
   }
-  G.cam.t.set(120,1,0);G.cam.cur=undefined;hide('tags');
+  G.paused=true;G.keys.clear();show('room-guests');list.scrollTop=0;
+};
+function checkIn(npc,hotel){
+  stopEmote();hide('emotes');hide('prompt');G.keys.clear();
+  const snapshot=a=>({a,x:a.x,z:a.z,h:a.heading});
+  if(!stay){
+    stay={hotel,returnTo:[snapshot(G.player)],yaw:G.cam.yaw,pitch:G.cam.pitch,dist:G.cam.dist};
+    world.hotel(hotel);
+    G.cam.yaw=Math.PI;G.cam.pitch=.18;G.cam.dist=3;
+  }
+  if(npc)stay.returnTo.push(snapshot(npc));
+  for(const [i,a] of [G.player,npc].filter(Boolean).entries()){
+    a.heading=0;a.setPos(120,i ? .35 : -.35);a.ch.springs?.reset();
+  }
+  $('room-title').textContent='🔒 '+hotel.name+' · '+hotel.theme;
+  $('room-tools').classList.toggle('hidden',!!npc);
+  G.cam.t.set(120,1,0);G.cam.cur=undefined;hide('tags');hide('hud');
 }
 function checkOut(){
-  world.hotel(null);
+  stopEmote();world.hotel(null);
   for(const {a,x,z,h} of stay.returnTo){a.heading=h;a.setPos(x,z);a.ch.springs?.reset()}
-  G.cam.t.set(G.player.x,1.35,G.player.z);G.cam.cur=undefined;stay=null;show('tags');
+  Object.assign(G.cam,{yaw:stay.yaw,pitch:stay.pitch,dist:stay.dist,cur:undefined});
+  G.cam.t.set(G.player.x,1.35,G.player.z);stay=null;show('tags');show('hud');hide('room-tools');
 }
 function startPair(npc, it, swap=false, variant=0, view=null,hotel=null) {
   const keys=it.variants?.[variant];
@@ -743,7 +787,7 @@ function stepFixed(h) {
     Soc.tickNpc(a.st, a.npc.baseMood || 0, h);
     if (a.lock) { lockStep(a, h); continue; }
     if (G.menu && G.menu.a === a) { a.drive(0, 0, 0, h); a.turnTo(P.x, P.z, h); a.locomotion(); continue; }
-    if(!G.menu&&!G.pair&&story?.to===a.id&&!a.anim){
+    if(!stay&&!G.menu&&!G.pair&&story?.to===a.id&&!a.anim){
       const d=distanceTo(a);
       if(d<1.85 || (G.save.gameTime-story.at<16 && d<18)){
         a.drive(P.x-a.x,P.z-a.z,d<1.85?0:1.55,h);
@@ -849,7 +893,7 @@ function updateCamera(dt) {
   const dist = stay?Math.min(c.cur,4.6):c.cur;
   const px = tx + _dir.x * dist, pz = tz + _dir.z * dist; let py = ty + _dir.y * dist;
   const floor = Math.max(groundY(px, pz) + (G.pair ? .12 : .35), world.WATER_Y + (G.pair ? .12 : .25)); if (py < floor) py = floor;
-  camera.position.set(px, stay?Math.min(py,4.5):py, pz); camera.lookAt(c.t); G.camHit = !!hit;
+  camera.position.set(stay?THREE.MathUtils.clamp(px,114.25,125.75):px, stay?Math.min(py,4.5):py, stay?THREE.MathUtils.clamp(pz,-5.75,5.75):pz); camera.lookAt(c.t); G.camHit = !!hit;
 }
 function idleCam() { G.idle = true; }
 
@@ -872,7 +916,7 @@ function frame(now) {
   // shell spin + prompt
   for (const m of world.shells) if (m.visible) m.rotation.y += dt * 1.5;
   const t = G.menu || G.pair || G.paused ? null : nearest(), pr = $('prompt');
-  if (t) { pr.innerHTML = (TC.visible ? '' : '<kbd>E</kbd> ') + (t.kind === 'npc' ? 'Talk to ' + t.a.name : (tokyo?'Pick up gem':'Pick up shell')); show('prompt'); } else hide('prompt');
+  if (t) { pr.innerHTML = (TC.visible ? '' : '<kbd>E</kbd> ') + (t.kind==='hotel'?'Enter '+t.hotel.name+' Hotel':t.kind === 'npc' ? 'Talk to ' + t.a.name : (tokyo?'Pick up gem':'Pick up shell')); show('prompt'); } else hide('prompt');
   updatePairProp(); updateTags(); pipe.setDof(!!(G.menu || G.pair), G.pair?.view.free ? freeAim : G.cam.t); pipe.render(dt);
   if (G.running && Math.floor(G.save.gameTime) % 5 === 0 && !G.saved5) { G.saved5 = true; persist(); } else if (Math.floor(G.save.gameTime) % 5 !== 0) G.saved5 = false;
 }

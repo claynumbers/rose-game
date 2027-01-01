@@ -3,6 +3,27 @@ import {chromium} from 'playwright-core';
 import {readFileSync} from 'node:fs';
 const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 try{
+ // Review just the public environment, independent of saves or installed content.
+ const review=await browser.newPage({viewport:{width:420,height:704}});
+ await review.route('**/*',route=>{
+   const path=new URL(route.request().url()).pathname.slice(1);
+   if(!path)return route.fulfill({contentType:'text/html',body:'<style>*{margin:0}</style><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>'});
+   if(!path.startsWith('node_modules/three/')&&path!=='src/tokyo.js')return route.abort();
+   return route.fulfill({path,contentType:'text/javascript'});
+ });
+ await review.goto('http://localhost/');
+ const shots=await review.evaluate(async()=>{
+   const T=await import('three'),{buildTokyo,hotels}=await import('/src/tokyo.js');
+   const r=new T.WebGLRenderer({antialias:true}),s=new T.Scene(),c=new T.PerspectiveCamera(58,420/704,.12,3000);
+   r.setSize(420,704);r.toneMapping=T.ACESFilmicToneMapping;
+   const w=buildTokyo(s,r);w.update(.01,6);
+   return [[0,2.2,8.75,0,1.45,13],[-.1,1.9,8,-5,1.7,4],[120,1.9,-3,120,1.35,1,0],[0,2.15,14,0,2,-10]].map(([x,y,z,a,b,d,h])=>{
+     w.hotel(hotels[h]);c.position.set(x,y,z);c.lookAt(a,b,d);r.render(s,c);
+     return r.domElement.toDataURL('image/jpeg',.78).split(',')[1];
+   });
+ });
+ shots.forEach((shot,i)=>{for(const part of shot.match(/.{1,4000}/g))console.log('CITYSHOT'+i+' '+part)});
+ await review.close();
  const page=await browser.newPage({viewport:{width:430,height:729},isMobile:true,hasTouch:true});
  page.on('pageerror',e=>console.error(e));
  page.on('console',m=>{if(m.type()==='error')console.error(m.text())});
@@ -186,4 +207,26 @@ try{
  if(!(await page.locator('#lover-list').innerText()).includes('Hurt'))throw Error('Missing relationship history');
  await page.locator('#lover-back').tap();
  console.log('Relationship conversation, warning, single penalty and Lovers menu passed');
+ await page.locator('#pause [data-act=resume]').tap();
+ await page.evaluate(()=>{
+   const api=window.__game,g=api.G;
+   const key=code=>window.dispatchEvent(new KeyboardEvent('keydown',{code}));
+   const diary=JSON.stringify(g.save.everybodyTalks);
+   for(const [name,x,z] of [['Sakura',-5,4],['Aoi',5,-4],['Tsuki',-5,-18],['Tsuki',-15,-13],['Aoi',15,-9],['Sakura',-15,9]]){
+     api.teleport(x,z);key('KeyE');
+     if(api.state().privateRoom!==name||g.player.x<100||g.pair)throw Error('Door failed: '+name+' '+x+' '+z);
+     document.querySelector('#room-out').click();
+     if(api.state().privateRoom||g.player.x!==x||g.player.z!==z||diary!==JSON.stringify(g.save.everybodyTalks))throw Error('Solo checkout failed');
+   }
+   api.teleport(-5,4);
+   g.npcs[1].st.charm=100;g.npcs[1].st.mood=80;
+ });
+ await page.locator('#prompt').filter({hasText:'Enter Sakura Hotel'}).tap({timeout:45000});
+ await page.locator('#room-invite').tap();
+ await page.locator('#guest-list button:enabled').first().tap();
+ await page.locator('#guest-list button').first().tap();
+ await page.waitForFunction(()=>window.__game.state().privateRoom==='Sakura'&&!!window.__game.G.pair);
+ await page.getByRole('button',{name:'Stop',exact:true}).tap();
+ if(await page.evaluate(()=>window.__game.state().privateRoom))throw Error('Guest checkout failed');
+ console.log('Six hotel doors, mobile walk-in, invitation and checkout passed');
 } finally {await browser.close()}
