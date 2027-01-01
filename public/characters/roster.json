@@ -1444,6 +1444,255 @@
       },
       "_notes": "Copied from motion-studio/projects/chars-02/out (originals untouched). Placeholder name; rename freely. Motion v2 model (Dec 14): spike/hand fixed in the mesh, so no hideTris.",
       "skipClips": "^ArmatureAction$"
+    },
+    {
+      "id": "max",
+      "name": "Max",
+      "adult": true,
+      "playable": true,
+      "model": "/characters/max/model.glb",
+      "blurb": "Dry wit. Will invent a dare on the spot.",
+      "height": 1.72,
+      "facing": "+Z",
+      "retarget": {
+        "fromLibrary": true,
+        "armAbductDeg": 6
+      },
+      "animMap": {},
+      "emotes": [
+        {
+          "label": "Samba",
+          "clip": "dance_samba"
+        },
+        {
+          "label": "Nod",
+          "clip": "agree"
+        },
+        {
+          "label": "Shake head",
+          "clip": "headshake"
+        }
+      ],
+      "face": false,
+      "springs": {
+        "strength": 0.9,
+        "groups": [
+          {
+            "kind": "jiggle",
+            "label": "breasts",
+            "bones": [
+              "J_BreastL",
+              "J_BreastR"
+            ],
+            "params": {
+              "freq": 2.6,
+              "zeta": 0.25,
+              "maxDeg": 18,
+              "stretch": 0.025,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.1
+            }
+          },
+          {
+            "kind": "jiggle",
+            "label": "glutes",
+            "bones": [
+              "J_GluteL",
+              "J_GluteR"
+            ],
+            "params": {
+              "freq": 3,
+              "zeta": 0.25,
+              "maxDeg": 15,
+              "stretch": 0.025,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.1
+            }
+          }
+        ]
+      },
+      "npc": {
+        "home": [
+          -4,
+          15
+        ],
+        "radius": 4,
+        "baseMood": 5,
+        "personality": {
+          "blurb": "Dry wit. Will invent a dare on the spot.",
+          "bias": {
+            "joke": 0.14
+          }
+        }
+      }
+    },
+    {
+      "id": "olivia",
+      "name": "Olivia",
+      "adult": true,
+      "playable": true,
+      "model": "/characters/olivia/model.glb",
+      "blurb": "Collects little stories and big secrets.",
+      "height": 1.73,
+      "facing": "+Z",
+      "retarget": {
+        "fromLibrary": true,
+        "armAbductDeg": 6
+      },
+      "animMap": {},
+      "emotes": [
+        {
+          "label": "Samba",
+          "clip": "dance_samba"
+        },
+        {
+          "label": "Nod",
+          "clip": "agree"
+        },
+        {
+          "label": "Shake head",
+          "clip": "headshake"
+        }
+      ],
+      "face": false,
+      "springs": {
+        "strength": 0.9,
+        "groups": [
+          {
+            "kind": "jiggle",
+            "label": "breasts",
+            "bones": [
+              "J_BreastL",
+              "J_BreastR"
+            ],
+            "params": {
+              "freq": 2.6,
+              "zeta": 0.25,
+              "maxDeg": 18,
+              "stretch": 0.025,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.1
+            }
+          },
+          {
+            "kind": "jiggle",
+            "label": "glutes",
+            "bones": [
+              "J_GluteL",
+              "J_GluteR"
+            ],
+            "params": {
+              "freq": 3,
+              "zeta": 0.25,
+              "maxDeg": 15,
+              "stretch": 0.025,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.1
+            }
+          }
+        ]
+      },
+      "npc": {
+        "home": [
+          6,
+          16
+        ],
+        "radius": 4,
+        "baseMood": 5,
+        "personality": {
+          "blurb": "Collects little stories and big secrets.",
+          "bias": {
+            "talk": 0.12
+          }
+        }
+      }
+    },
+    {
+      "id": "sam",
+      "name": "Sam",
+      "adult": true,
+      "playable": true,
+      "model": "/characters/sam/model.glb",
+      "blurb": "First on the dance floor, last to leave.",
+      "height": 1.73,
+      "facing": "+Z",
+      "retarget": {
+        "fromLibrary": true,
+        "armAbductDeg": 6
+      },
+      "animMap": {},
+      "emotes": [
+        {
+          "label": "Samba",
+          "clip": "dance_samba"
+        },
+        {
+          "label": "Nod",
+          "clip": "agree"
+        },
+        {
+          "label": "Shake head",
+          "clip": "headshake"
+        }
+      ],
+      "face": false,
+      "springs": {
+        "strength": 0.9,
+        "groups": [
+          {
+            "kind": "jiggle",
+            "label": "breasts",
+            "bones": [
+              "J_BreastL",
+              "J_BreastR"
+            ],
+            "params": {
+              "freq": 2.6,
+              "zeta": 0.25,
+              "maxDeg": 18,
+              "stretch": 0.025,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.1
+            }
+          },
+          {
+            "kind": "jiggle",
+            "label": "glutes",
+            "bones": [
+              "J_GluteL",
+              "J_GluteR"
+            ],
+            "params": {
+              "freq": 3,
+              "zeta": 0.25,
+              "maxDeg": 15,
+              "stretch": 0.025,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.1
+            }
+          }
+        ]
+      },
+      "npc": {
+        "home": [
+          10,
+          13
+        ],
+        "radius": 4,
+        "baseMood": 5,
+        "personality": {
+          "blurb": "First on the dance floor, last to leave.",
+          "bias": {
+            "compliment": 0.12
+          }
+        }
+      }
     }
   ]
 }

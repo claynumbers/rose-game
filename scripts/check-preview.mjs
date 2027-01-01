@@ -10,3 +10,33 @@ for(const src of json('animation-library').sources.slice(0,2)){
  model.scene.traverse(o=>{if(o.isMesh)throw Error('Stand-in mesh')});
  for(const clip of Object.values(src.clips))if(!model.animations.some(a=>a.name===clip))throw Error(clip);
 }
+
+import {AnimationMixer} from 'three';
+import {SpringSystem} from '../src/spring.js';
+import {FACING, captureRest, retargetClip} from '../src/retarget.js';
+const roster=JSON.parse(read('build-output/characters/roster.json'));
+function rig(root){root.updateMatrixWorld(true);return {root,rest:captureRest(root),roles:detectRoles(root,json('bonemap-presets')),facing:FACING['+Z']}}
+for(const c of roster.characters.filter(c=>['max','olivia','sam'].includes(c.id))){
+ const raw=read('build-output'+c.model.slice(8));
+ const len=raw.readUInt32LE(12), g=JSON.parse(raw.subarray(20,20+len));
+ // Skip texture decoding on the headless Node runner.
+ delete g.images;delete g.textures;g.materials=[{}];
+ raw.write(JSON.stringify(g).padEnd(len),20,len);
+ const root=(await new GLTFLoader().parseAsync(Uint8Array.from(raw).buffer,'')).scene;
+ const target=rig(root), springs=new SpringSystem(root,undefined,c.springs);
+ if(Object.keys(target.roles).length<22||springs.springs.length!==4)throw Error(c.id+JSON.stringify(Object.keys(target.roles)));
+ for(const source of json('animation-library').sources.slice(0,2)){
+  const src=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(Uint8Array.from(read('build-output'+source.url.slice(8))).buffer,'');
+  const from=rig(src.scene);
+  for(const [name,key] of Object.entries(source.clips)){
+   if(!['idle','walk','run','dance_samba'].includes(name))continue;
+   const clip=retargetClip(from,src.animations.find(a=>a.name===key),target,{name,armAbductDeg:6});
+   if(!clip.tracks.length||clip.tracks.some(t=>!t.values.every(Number.isFinite)))throw Error(name);
+   const mixer=new AnimationMixer(root);mixer.clipAction(clip).play();
+   for(let i=0;i<120;i++){springs.restore();mixer.update(1/120);root.updateMatrixWorld(true);springs.step(1/120);}
+   springs.restore();mixer.stopAllAction();
+  }
+ }
+ if(!springs.springs.every(s=>s.maxSwing>0&&Number.isFinite(s.maxSwing)))throw Error('spring '+c.id);
+ console.log('Rig check passed',c.id);
+}

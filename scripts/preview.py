@@ -57,4 +57,4 @@ for p in root.rglob('*'):
     s=p.read_text().replace('/models/Xbot.glb','/animations/movement.glb').replace('/models/Michelle.glb','/animations/samba.glb')
     s=re.sub(r'''(["'`(])/(assets|animations|basis|characters|data|env|models)/''',r'\1/preview/\2/',s)
     p.write_text(s.replace('rosegame.save.v1','rosegame.preview.save.v1').replace('rosegame.age18','rosegame.preview.age18'))
-assert len(json.loads((root/'characters/roster.json').read_text())['characters'])==6
+assert len(json.loads((root/'characters/roster.json').read_text())['characters'])==9

@@ -233,6 +233,9 @@ const invites = {
  bianca:['We have one disposable camera and one shot left. Who gets it?', 'The whole crew','The person behind the camera'],
  chloe:['I found a bottle with a blank note inside. What should I write?', 'Meet us here next summer','We were happy here'],
  elena:['Nobody wants to be the first one dancing. What if we make it a rule?', 'Everybody starts together','Worst dancer goes first'],
+ max:['I bet I can make everyone laugh without saying a word. Pick my prop.', 'A single flip-flop','An invisible violin'],
+ olivia:['I am saving one story from tonight. Which one?', 'How we all met','Who almost stayed home'],
+ sam:['First dance is mine. Who is coming with me?', 'Everybody at once','One brave volunteer'],
  fiona:['I have been rehearsing my entrance for an hour. Give me a cue.', 'Wait for the applause','Make an entrance in silence']
 };
 function guestList(){
