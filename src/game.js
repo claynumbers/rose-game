@@ -237,6 +237,7 @@ function openMenu(a) {
 function closeMenu() { if (!G.menu) return; G.menu.a.hold = false; G.menu = null; hide('menu'); }
 // A secret party passed around the island. Each traveler keeps a separate guest list.
 const invites = {
+ taylor:['The speakers just cut out in the middle of my favorite song. Help me save it?', 'Sing the chorus','Start a clap beat'],
  rose:['I have a key to the beach club. It opens absolutely nothing. Should we throw a party anyway?', 'Start a rumor','Send handwritten invites'],
  nia:['I told everyone I was bringing a date. I bought one at the grocery store. How do I open the show?', 'Tell that joke','Give a dramatic toast'],
  bianca:['We have one disposable camera and one shot left. Who gets it?', 'The whole crew','The person behind the camera'],

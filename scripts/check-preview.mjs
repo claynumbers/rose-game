@@ -17,7 +17,7 @@ import {FACING, captureRest, retargetClip} from '../src/retarget.js';
 const roster=JSON.parse(read('build-output/characters/roster.json'));
 function rig(root){root.updateMatrixWorld(true);return {root,rest:captureRest(root),roles:detectRoles(root,json('bonemap-presets')),facing:FACING['+Z']}}
 if(!roster.characters.every(c=>c.springs?.groups.some(g=>g.kind==='hair' && g.bones.length)))throw Error('Missing hair setup');
-for(const c of roster.characters.filter(c=>['max','olivia','sam','kira'].includes(c.id))){
+for(const c of roster.characters.filter(c=>['max','olivia','sam','kira','taylor'].includes(c.id))){
  const raw=read('build-output'+c.model.slice(8));
  const len=raw.readUInt32LE(12), g=JSON.parse(raw.subarray(20,20+len));
  // Skip texture decoding on the headless Node runner.

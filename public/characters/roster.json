@@ -1845,6 +1845,106 @@
           }
         }
       }
+    },
+    {
+      "id": "taylor",
+      "name": "Taylor",
+      "adult": true,
+      "playable": true,
+      "model": "/characters/taylor/model.glb",
+      "blurb": "Knows every song by its first three notes.",
+      "height": 1.73,
+      "facing": "+Z",
+      "retarget": {
+        "fromLibrary": true,
+        "armAbductDeg": 6
+      },
+      "animMap": {},
+      "emotes": [
+        {
+          "label": "Samba",
+          "clip": "dance_samba"
+        },
+        {
+          "label": "Nod",
+          "clip": "agree"
+        },
+        {
+          "label": "Shake head",
+          "clip": "headshake"
+        }
+      ],
+      "face": false,
+      "springs": {
+        "strength": 0.9,
+        "groups": [
+          {
+            "kind": "jiggle",
+            "label": "breasts",
+            "bones": [
+              "J_BreastL",
+              "J_BreastR"
+            ],
+            "params": {
+              "freq": 2.6,
+              "zeta": 0.25,
+              "maxDeg": 18,
+              "stretch": 0.025,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.1
+            }
+          },
+          {
+            "kind": "jiggle",
+            "label": "glutes",
+            "bones": [
+              "J_GluteL",
+              "J_GluteR"
+            ],
+            "params": {
+              "freq": 3,
+              "zeta": 0.25,
+              "maxDeg": 15,
+              "stretch": 0.025,
+              "gain": 1,
+              "gravity": 1,
+              "length": 0.1
+            }
+          },
+          {
+            "kind": "hair",
+            "label": "hair",
+            "bones": [
+              "HairRoot",
+              "HairEnd"
+            ],
+            "params": {
+              "freq": 3.6,
+              "zeta": 0.55,
+              "maxDeg": 7,
+              "stretch": 0,
+              "gain": 0.8,
+              "gravity": 0.3
+            }
+          }
+        ]
+      },
+      "npc": {
+        "home": [
+          9,
+          5
+        ],
+        "radius": 3,
+        "baseMood": 8,
+        "personality": {
+          "blurb": "Knows every song by its first three notes.",
+          "bias": {
+            "talk": 0.1,
+            "joke": 0.06
+          }
+        }
+      }
     }
   ]
 }
