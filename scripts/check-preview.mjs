@@ -16,7 +16,7 @@ import {SpringSystem} from '../src/spring.js';
 import {FACING, captureRest, retargetClip} from '../src/retarget.js';
 const roster=JSON.parse(read('build-output/characters/roster.json'));
 function rig(root){root.updateMatrixWorld(true);return {root,rest:captureRest(root),roles:detectRoles(root,json('bonemap-presets')),facing:FACING['+Z']}}
-for(const c of roster.characters.filter(c=>['max','olivia','sam'].includes(c.id))){
+for(const c of roster.characters.filter(c=>['max','olivia','sam','kira'].includes(c.id))){
  const raw=read('build-output'+c.model.slice(8));
  const len=raw.readUInt32LE(12), g=JSON.parse(raw.subarray(20,20+len));
  // Skip texture decoding on the headless Node runner.
@@ -24,7 +24,7 @@ for(const c of roster.characters.filter(c=>['max','olivia','sam'].includes(c.id)
  raw.write(JSON.stringify(g).padEnd(len),20,len);
  const root=(await new GLTFLoader().parseAsync(Uint8Array.from(raw).buffer,'')).scene;
  const target=rig(root), springs=new SpringSystem(root,undefined,c.springs);
- if(Object.keys(target.roles).length<22||springs.springs.length!==4)throw Error(c.id+JSON.stringify(Object.keys(target.roles)));
+ if(Object.keys(target.roles).length<22||springs.springs.length!==(c.id==='kira'?6:4))throw Error(c.id+JSON.stringify(Object.keys(target.roles)));
  for(const source of json('animation-library').sources.slice(0,2)){
   const src=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(Uint8Array.from(read('build-output'+source.url.slice(8))).buffer,'');
   const from=rig(src.scene);
