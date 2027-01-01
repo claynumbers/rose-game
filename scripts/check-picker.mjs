@@ -6,15 +6,28 @@ try{
  const page=await browser.newPage({viewport:{width:430,height:729},isMobile:true,hasTouch:true});
  page.on('pageerror',e=>console.error(e));
  page.on('console',m=>{if(m.type()==='error')console.error(m.text())});
+ // Exercise the installed animation loader with synthetic data only.
+ const rest=[[0,.95,0],[0,.1,0],[0,.1,0],[0,.1,0],[0,.16,0],[0,.12,0]];
+ for(const sign of [1,-1])rest.push([sign*.05,.1,0],[sign*.13,0,0],[sign*.24,0,0],[sign*.24,0,0],[sign*.09,0,0],[0,-.42,0],[0,-.42,0],[0,0,.12]);
+ const rotation=rest.flatMap(()=>[0,0,0,1]),frame=[...rest[0],...rotation];
+ const data=Buffer.from(new Float32Array([...frame,...frame]).buffer).toString('base64');
+ const fixture={format:'rose-pairs-1',rest,rotation,sets:[{label:'Test pair',prop:'Platform',pairs:Array.from({length:4},()=>[data,data])}]};
  let rosterURL;
  await page.route('**/*',async route=>{
    const path=new URL(route.request().url()).pathname;
-   if(!path.startsWith('/preview/')||path.includes('..'))return route.abort();
+   if(!path.startsWith('/')||path.includes('..'))return route.abort();
    if(path.includes('roster'))rosterURL=path;
-   try{await route.fulfill({path:'build-output/'+(path.slice(9)||'index.html')})}
+   try{
+     const file='build-output/'+(path.slice(1)||'index.html');
+     if(path.endsWith('.js')){
+       const code=readFileSync(file,'utf8').replace('ROSE_INSTALLED_MOTION_V1',Buffer.from(JSON.stringify(fixture)).toString('base64'));
+       return await route.fulfill({body:code,contentType:'text/javascript'});
+     }
+     await route.fulfill({path:file});
+   }
    catch{await route.abort()}
  });
- await page.goto('http://localhost/preview/?debug');
+ await page.goto('http://localhost/?debug');
  await page.locator('#age-yes').tap({timeout:12000});
  await page.locator('#cards .card').first().waitFor({timeout:10000});
  const ids=await page.locator('#cards .card').evaluateAll(els=>els.map(e=>e.dataset.id));
@@ -68,5 +81,18 @@ try{
  if(await page.evaluate(()=>window.__game.state().pair)!=='duet_embrace')throw Error('Previous failed');
  await page.getByRole('button',{name:'Stop',exact:true}).tap();
  if(await page.evaluate(()=>window.__game.state().pair))throw Error('Stop failed');
- console.log('Paired interactions and cycling passed');
+ await page.evaluate(()=>{
+   const g=window.__game.G;
+   const a=g.npcs.find(n=>n.st.charm===100);
+   window.__game.npcTo(a.id,g.player.x+.65,g.player.z);
+   window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE'}));
+ });
+ await page.locator('[data-act="__intimate"]:enabled').tap();
+ await page.locator('[data-act="local_0"]').tap();
+ for(const word of ['Swap','Pose 1','Pose 2','Finish','Loop']){
+   await page.getByRole('button',{name:word,exact:true}).tap();
+   if(!(await page.evaluate(()=>window.__game.G.pair.clipA.startsWith('rp_private_'))))throw Error('Pair import fallback');
+ }
+ await page.getByRole('button',{name:'Stop',exact:true}).tap();
+ console.log('Automatic animation load, playback, swapping and cycling passed');
 } finally {await browser.close()}

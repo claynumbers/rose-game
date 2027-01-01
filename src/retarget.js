@@ -67,7 +67,9 @@ export function retargetClip(src, srcClip, tgt, opts = {}) {
   const leg = (rest, roles) => { const a = roles['L.upleg'], b = roles['L.foot']; return a && b ? Math.abs(rest.get(a).wp.y - rest.get(b).wp.y) : 1; };
   const ratio = leg(tgt.rest, tgt.roles) / leg(src.rest, src.roles);
   const sHip = sRole.hips, tHip = tgt.roles.hips;
-  const mixer = new THREE.AnimationMixer(src.root); mixer.clipAction(srcClip).play();
+  const mixer = new THREE.AnimationMixer(src.root); const action=mixer.clipAction(srcClip);
+  if(opts.once){action.setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true}
+  action.play();
   const N = Math.max(2, Math.ceil(srcClip.duration * fps) + 1), times = new Float32Array(N);
   const arrs = new Map(), prevQ = new Map(), hipLocal = [], hipD = [];
   const P = new THREE.Vector3(), Qt = new THREE.Quaternion(), S = new THREE.Vector3();

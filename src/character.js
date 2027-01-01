@@ -155,13 +155,13 @@ export async function loadCharacter(def, ctx) {
     const tgt = { root: model, rest, roles, facing: FACING[def.facing || '+Z'] };
     if (roles.hips && roles['L.upleg'] && roles['L.foot']) {
       for (const src of library.sources) {
-        const S = await loaders.librarySource(src, presets);
+        const S = src.local ? src.data : await loaders.librarySource(src, presets);
         const lazyRe = src.lazyClips ? new RegExp(src.lazyClips) : null;
         for (const [logical, clip] of Object.entries(S.clips)) {
           if (ch.findClip(logical)) continue;
           const make = () => {
             const t0 = performance.now();
-            const rc = retargetClip(S, clip, tgt, { name: logical, armAbductDeg: def.retarget?.armAbductDeg || 0, skip, ground: !!src.ground });
+            const rc = retargetClip(S, clip, tgt, { name: logical, armAbductDeg: def.retarget?.armAbductDeg || 0, skip, ground: !!src.ground, once:src.local && /_1_[01]$/.test(logical) });
             if (src.ground) (ch.groundDy ??= {})[logical] = +groundFit(model, roles, Math.max(0.5, ch.measuredHeight / 1.75), ch.root, rc, (ch.groundPts ??= { v: groundSamples(model) }).v).toFixed(3);
             ch.retargeted.push(logical + ':' + Math.round(performance.now() - t0) + 'ms'); return rc;
           };

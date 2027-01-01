@@ -55,7 +55,6 @@ for name in ['Soldier','Xbot','Michelle']: (root/f'models/{name}.glb').unlink()
 for p in root.rglob('*'):
     if p.suffix not in ['.html','.js','.css','.json']:continue
     s=p.read_text().replace('/models/Xbot.glb','/animations/movement.glb').replace('/models/Michelle.glb','/animations/samba.glb')
-    s=re.sub(r'''(["'`(])/(assets|animations|basis|characters|data|env|models)/''',r'\1/preview/\2/',s)
     p.write_text(s.replace('rosegame.save.v1','rosegame.preview.save.v1').replace('rosegame.age18','rosegame.preview.age18'))
 assert len(json.loads((root/'characters/roster.json').read_text())['characters'])==11
 
@@ -64,15 +63,20 @@ from hashlib import sha256
 manifest=root/'characters/roster.json'
 roster=json.loads(manifest.read_text())
 for c in roster['characters']:
-    if c['id'] in ('max','olivia','sam','kira','taylor'):
-        model=root/c['model'].removeprefix('/preview/')
+    if c.get('model'):
+        model=root/c['model'].removeprefix('/')
         fresh=model.with_name('model-'+sha256(model.read_bytes()).hexdigest()[:12]+'.glb')
         model.rename(fresh)
-        c['model']='/preview/'+fresh.relative_to(root).as_posix()
+        c['model']='/'+fresh.relative_to(root).as_posix()
 manifest.write_text(json.dumps(roster))
 version='roster-'+sha256(manifest.read_bytes()).hexdigest()[:12]+'.json'
 manifest.with_name(version).write_bytes(manifest.read_bytes())
 for js in (root/'assets').glob('*.js'):
     code=js.read_text()
-    if '/preview/characters/roster.json' in code:
-        js.write_text(code.replace('/preview/characters/roster.json','/preview/characters/'+version))
+    if '/characters/roster.json' in code:
+        js.write_text(code.replace('/characters/roster.json','/characters/'+version))
+
+from shutil import copyfile
+copyfile('scripts/publish.py',root/'publish.py')
+assert sha256((root/'animations/rose-pairs.bin').read_bytes()).hexdigest()=='3d5dd0eab9ce1e37e2c30906253ad485354781b6702a0132efc3b4033ba4f590'
+assert '/preview/assets/' not in (root/'index.html').read_text()

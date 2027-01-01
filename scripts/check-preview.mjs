@@ -4,7 +4,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {detectRoles} from '../src/retarget.js';
 const json=f=>JSON.parse(read('build-output/data/'+f+'.json'));
 for(const src of json('animation-library').sources.slice(0,2)){
- const model=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(Uint8Array.from(read('build-output'+src.url.slice(8))).buffer,'');
+ const model=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(Uint8Array.from(read('build-output'+src.url)).buffer,'');
  const roles=detectRoles(model.scene,json('bonemap-presets'));
  if(!roles.hips||!roles['L.foot'])throw Error('Missing joints');
  model.scene.traverse(o=>{if(o.isMesh)throw Error('Stand-in mesh')});
@@ -18,7 +18,7 @@ const roster=JSON.parse(read('build-output/characters/roster.json'));
 function rig(root){root.updateMatrixWorld(true);return {root,rest:captureRest(root),roles:detectRoles(root,json('bonemap-presets')),facing:FACING['+Z']}}
 if(!roster.characters.every(c=>c.springs?.groups.some(g=>g.kind==='hair' && g.bones.length)))throw Error('Missing hair setup');
 for(const c of roster.characters.filter(c=>['max','olivia','sam','kira','taylor'].includes(c.id))){
- const raw=read('build-output'+c.model.slice(8));
+ const raw=read('build-output'+c.model);
  const len=raw.readUInt32LE(12), g=JSON.parse(raw.subarray(20,20+len));
  // Skip texture decoding on the headless Node runner.
  delete g.images;delete g.textures;g.materials=[{}];
@@ -50,7 +50,7 @@ for(const c of roster.characters.filter(c=>['max','olivia','sam','kira','taylor'
  springs.setBodyMode('Strong');
  if(Object.keys(target.roles).length<22||springs.springs.length!==(c.id==='sam'?7:6))throw Error(c.id+JSON.stringify(Object.keys(target.roles)));
  for(const source of json('animation-library').sources.slice(0,2)){
-  const src=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(Uint8Array.from(read('build-output'+source.url.slice(8))).buffer,'');
+  const src=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(Uint8Array.from(read('build-output'+source.url)).buffer,'');
   const from=rig(src.scene);
   for(const [name,key] of Object.entries(source.clips)){
    if(!['idle','walk','run','dance_samba'].includes(name))continue;

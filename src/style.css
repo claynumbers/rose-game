@@ -95,3 +95,8 @@ body.touchui #select .panel{touch-action:pan-y}
 #island-diary{text-align:left;max-height:32dvh;overflow:auto;font-size:13px;margin:10px 0}
 #island-diary summary{cursor:pointer;padding:9px}
 #island-diary div{padding:6px 10px;border-top:1px solid #ffffff18}
+
+#installed-pairs{display:block;color:#ffdfa6;margin-bottom:6px}
+#pairbar .local-controls{margin-top:5px;flex-wrap:wrap}
+#pairbar .local-controls button{padding:6px 9px;font-size:13px}
+#pairbar .local-controls [aria-pressed=true]{background:#813961;color:#fff}

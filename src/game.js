@@ -1,3 +1,4 @@
+import {loadInstalledPairs} from './local-pairs.js';
 import {poseDuet,releaseDuet,supportsDuet} from './duet.js';
 import * as Talk from './talk.js';
 import * as THREE from 'three';
@@ -40,13 +41,14 @@ const G = { cfg: null, roster: null, presets: null, library: null, save: null, r
   cam: { yaw: Math.PI, pitch: 0.28, dist: 3.4, t: new THREE.Vector3() }, keys: new Set(), clock: 0, emote: null, extraDefs: [], bodyMode: "Strong", fps: 0 };
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { const m = {}; return { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = v; } }; } })();
 const bodyModes = ['Strong', 'Original', 'Off'];
-const motionKey = location.pathname + ':bodyMotion';
+const motionKey = '/preview/:bodyMotion';
 const persist = () => Soc.writeSave(store, G.save);
 clothFn = lvl => { for (const a of G.actors) setClothLevel(a.ch, lvl); };
 
 async function boot() {
   const [roster, cfg, presets, library] = await Promise.all(['/characters/roster.json', '/data/interactions.json', '/data/bonemap-presets.json', '/data/animation-library.json'].map(u => loaders.fetchJson(u)));
   Object.assign(G, { roster, cfg, presets, library, save: Soc.loadSave(store) });
+  await loadInstalledPairs(cfg,library);
   const savedMode = store.getItem(motionKey);
   if (bodyModes.includes(savedMode)) G.bodyMode = savedMode;
   idleCam(); requestAnimationFrame(frame);
@@ -430,9 +432,14 @@ function menuSig() { const m = G.menu, st = m.a.st; return [m.sub, Math.floor(st
 setInterval(() => { if (G.menu && G.running && !G.paused && menuSig() !== G.menu.sig) renderMenu(); }, 400);
 
 // ---------- pair (intimate) animations ----------
-function startPair(npc, it) {
-  const P = G.player, off = it.offset || { forward: 0.8, right: 0, yawDeg: 180 };
-  const h = Math.atan2(npc.x - P.x, npc.z - P.z); const f = [Math.sin(h), Math.cos(h)], r = [-Math.cos(h), Math.sin(h)];
+function startPair(npc, it, swap=false, variant=0, direction=null) {
+  const keys=it.variants?.[variant];
+  const seqA=keys?[keys[swap?1:0]]:it.A,seqB=keys?[keys[swap?0:1]]:it.B;
+  // Resolve both performances before changing either character's position.
+  if(keys && (!G.player.ch.findClip(seqA)||!npc.ch.findClip(seqB))){toast('Animation unavailable');return}
+  
+  const P = G.player, off = swap ? {...it.offset,forward:-it.offset.forward} : it.offset || { forward: 0.8, right: 0, yawDeg: 180 };
+  const h = direction ?? Math.atan2(npc.x - P.x, npc.z - P.z); const f = [Math.sin(h), Math.cos(h)], r = [-Math.cos(h), Math.sin(h)];
   let bx = P.x + f[0] * off.forward + r[0] * off.right, bz = P.z + f[1] * off.forward + r[1] * off.right;
   let ax = P.x, az = P.z;
   if (off.meet) {   // same-direction pair (Romance pack): both walk to the middle, A in front, B 'off.forward' (negative = behind) relative to A
@@ -441,22 +448,45 @@ function startPair(npc, it) {
   }
   [bx, bz] = world.collide(bx, bz, 0.2);
   P.lock = { x: ax, z: az, heading: h, t: 0 }; npc.lock = { x: bx, z: bz, heading: h + THREE.MathUtils.degToRad(off.yawDeg ?? 180), t: 0 };
-  const pa = P.ch.play(it.A, { loop: true, fade: 0.35, restart: true }), pb = npc.ch.play(it.B, { loop: true, fade: 0.35, restart: true });
+  const pa = P.ch.play(seqA, { loop: variant!==1, fade: 0.35, restart: true }), pb = npc.ch.play(seqB, { loop: variant!==1, fade: 0.35, restart: true });
   if (it.faceA) P.ch.setExpression(it.faceA, 600); if (it.faceB) npc.ch.setExpression(it.faceB, 600);
-  P.anim = npc.anim = { until: 1e9 }; G.pair = { npc, it, clipA: pa, clipB: pb, t0: G.clock };
+  P.anim = npc.anim = { until: 1e9 }; G.pair = { npc, it, swap,variant,clipA: pa, clipB: pb, t0: G.clock };
   $('pairbar').innerHTML = '<b>' + it.icon + ' ' + it.label + '</b> with ' + npc.name + '<small>Press E or Esc to stop</small>';
   const controls = document.createElement('div'); controls.className = 'pair-controls';
   for (const [label,fn] of [['Previous',()=>cyclePair(-1)],['Stop',()=>stopPair()],['Next',()=>cyclePair(1)]]) {
     const b = document.createElement('button'); b.textContent = label; b.onclick = fn; controls.append(b);
   }
   $('pairbar').append(controls);
+  if(keys){
+    const extra=document.createElement('div');extra.className='pair-controls local-controls';
+    const variants=['Loop','Finish','Pose 1','Pose 2'];
+    const change=(role,v)=>{if(G.paused)return;stopPair(false);startPair(npc,it,role,v,h)};
+    for(const [i,label] of [...variants,'Swap'].entries()){
+      const button=document.createElement('button');button.textContent=label;
+      button.setAttribute('aria-pressed',String(i===4?swap:i===variant));
+      button.onclick=()=>i===4?change(!swap,variant):change(swap,i);
+      extra.append(button);
+    }
+    $('pairbar').append(extra);
+  }
   show('pairbar'); hide('prompt'); G.keys.clear();
 }
 // Props a pose needs (Sitting_Cowgirl: the role-2 partner sits on a ~0.6 m high stool the pack's animation assumes). Placed under the sitter's pelvis once the pose is settled.
 let pairProp = null;
 function removePairProp() { if (!pairProp) return; scene.remove(pairProp); pairProp.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); pairProp = null; }
 function updatePairProp() {
-  const p = G.pair; if (!p || !p.it.prop || pairProp || p.propDone) return;
+  const p = G.pair;
+  if(p?.it.scenery && !pairProp && G.player.lock?.t>=1){
+    const a=p.swap?p.npc:G.player,h=a.lock.heading;
+    const wall=p.it.scenery==='Wall',z=wall?.79:.86;
+    const x=a.lock.x+Math.sin(h)*z,depth=a.lock.z+Math.cos(h)*z;
+    const height=wall?2.05:.45*Math.max(.8,Math.min(1.12,a.ch.measuredHeight/1.75));
+    pairProp=new THREE.Mesh(new THREE.BoxGeometry(wall?2.1:1.65,height,wall?.10:1.2),new THREE.MeshStandardMaterial({color:wall?0xaccac6:0x965a42,roughness:.82}));
+    pairProp.position.set(x,groundY(a.lock.x,a.lock.z)+height/2,depth);
+    pairProp.rotation.y=h;pairProp.receiveShadow=true;
+    scene.add(pairProp);
+  }
+  if (!p || !p.it.prop || pairProp || p.propDone) return;
   const sitter = p.it.prop.sitter === 'A' ? G.player : p.npc; if (G.player.lock?.t < 1 || p.npc.lock?.t < 1 || !sitter.ch.cur || sitter.ch.cur.getEffectiveWeight() < 0.99) return;
   p.propDone = true; sitter.ch.root.updateMatrixWorld(true);
   const hp = sitter.ch.roles.hips.getWorldPosition(new THREE.Vector3()), gy = groundY(hp.x, hp.z), top = THREE.MathUtils.clamp(hp.y - 0.12 * (sitter.ch.measuredHeight / 1.75), gy + 0.3, gy + 0.9);
@@ -469,7 +499,7 @@ function updatePairProp() {
 }
 function cyclePair(direction) {
   const pair = G.pair; if (!pair || G.paused) return;
-  const options = G.cfg.intimate.filter(it => !intimateWhy(it,pair.npc) && G.player.ch.findClip(it.A) && pair.npc.ch.findClip(it.B));
+  const options = G.cfg.intimate.filter(it => !intimateWhy(it,pair.npc) && [G.player.ch,pair.npc.ch].every((ch,i)=>{const names=i?it.B:it.A;return names.some(n=>ch.lazy.has(n))||ch.findClip(names)}));
   if (options.length < 2) return;
   const index = options.findIndex(it => it.id === pair.it.id);
   const next = options[(index + direction + options.length) % options.length];
