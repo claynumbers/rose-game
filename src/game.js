@@ -116,7 +116,7 @@ class Actor {
 
 async function startGame(playerId) {
   hide('select'); show('loading'); const defs = playableDefs(); const pdef = defs.find(d => d.id === playerId);
-  G.running = false; clearActors(); G.save.player = playerId; G.emote = null; G.menu = null; G.pair = null; removePairProp();
+  G.running = false; clearActors(); G.save.player = playerId; G.emote = null; G.menu = null; G.pair = null; cleanView(false); removePairProp();
   const npcDefs = [...G.roster.characters, ...G.extraDefs].filter(d => d.npc && d.id !== playerId && d.model.startsWith('/characters/'));
   const total = 1 + npcDefs.length; let n = 0;
   const step = async (d, label) => { $('load-title').textContent = 'Loading ' + d.name; $('load-msg').textContent = label; const ch = await loadCharacter(d, { loaders, renderer, presets: G.presets, library: G.library, clothLevel: qm.preset.cloth ?? 1 }); $('load-bar').style.width = (++n / total * 100) + '%'; await new Promise(r => setTimeout(r)); return ch; };
@@ -163,6 +163,7 @@ addEventListener('keydown', e => {
   if (G.paused) return;
   if (k === 'KeyE') { pressE(); return; }
   if (k === 'KeyT') { pressT(); return; }
+  if (G.pair && k === 'KeyH') { cleanView(!document.body.classList.contains('clean-view')); return; }
   if (G.pair && (k === 'BracketLeft' || k === 'BracketRight')) { cyclePair(k === 'BracketLeft' ? -1 : 1); return; }
   if (/^Digit[1-9]$/.test(k)) { const btns = [...document.querySelectorAll('#menu button[data-n], #emotes button[data-n]')].filter(b => !b.disabled && b.offsetParent); const b = btns.find(b => b.dataset.n === k.slice(5)); if (b) b.click(); return; }
   G.keys.add(k);
@@ -178,7 +179,13 @@ const ptrs = new Map(); let pinch = 0;
 renderer.domElement.style.touchAction = 'none';
 renderer.domElement.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); renderer.domElement.setPointerCapture(e.pointerId); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); } });
 renderer.domElement.addEventListener('pointermove', e => { const p = ptrs.get(e.pointerId); if (!p) return;
-  if (ptrs.size >= 2) { p.x = e.clientX; p.y = e.clientY; const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); G.cam.dist = THREE.MathUtils.clamp(G.cam.dist - (d - pinch) * 0.012, 1.4, 9); pinch = d; return; }
+  if (ptrs.size >= 2) {
+    if (G.pair && ptrs.size === 2) {
+      // Half of each pointer delta is the movement of their midpoint.
+      const v = G.pair.view;
+      v.height = THREE.MathUtils.clamp(v.height + (e.clientY - p.y) * G.cam.dist * .5 / innerHeight, .25, 1.9);
+    }
+    p.x = e.clientX; p.y = e.clientY; const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); G.cam.dist = THREE.MathUtils.clamp(G.cam.dist - (d - pinch) * 0.012, 1.4, 9); pinch = d; return; }
   const k = e.pointerType === 'touch' ? 0.008 : 0.006; G.cam.yaw -= (e.clientX - p.x) * k; G.cam.pitch = THREE.MathUtils.clamp(G.cam.pitch + (e.clientY - p.y) * k * 0.85, -0.15, 1.2); p.x = e.clientX; p.y = e.clientY; });
 const ptrUp = e => { ptrs.delete(e.pointerId); }; renderer.domElement.addEventListener('pointerup', ptrUp); renderer.domElement.addEventListener('pointercancel', ptrUp);
 renderer.domElement.addEventListener('wheel', e => { G.cam.dist = THREE.MathUtils.clamp(G.cam.dist + e.deltaY * 0.003, 1.4, 9); e.preventDefault(); }, { passive: false });
@@ -432,35 +439,43 @@ function menuSig() { const m = G.menu, st = m.a.st; return [m.sub, Math.floor(st
 setInterval(() => { if (G.menu && G.running && !G.paused && menuSig() !== G.menu.sig) renderMenu(); }, 400);
 
 // ---------- pair (intimate) animations ----------
-function startPair(npc, it, swap=false, variant=0, direction=null) {
+const restoreView = document.createElement('button');
+restoreView.id = 'restore-view';
+restoreView.setAttribute('aria-label', 'Show controls');
+restoreView.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+restoreView.onclick = () => cleanView(false);
+document.body.append(restoreView);
+function cleanView(hidden) {
+  document.body.classList.toggle('clean-view', hidden);
+}
+function startPair(npc, it, swap=false, variant=0, view=null) {
   const keys=it.variants?.[variant];
   const seqA=keys?[keys[swap?1:0]]:it.A,seqB=keys?[keys[swap?0:1]]:it.B;
   // Resolve both performances before changing either character's position.
   if(keys && (!G.player.ch.findClip(seqA)||!npc.ch.findClip(seqB))){toast('Animation unavailable');return}
   
   const P = G.player, off = swap ? {...it.offset,forward:-it.offset.forward} : it.offset || { forward: 0.8, right: 0, yawDeg: 180 };
-  const h = direction ?? Math.atan2(npc.x - P.x, npc.z - P.z); const f = [Math.sin(h), Math.cos(h)], r = [-Math.cos(h), Math.sin(h)];
-  let bx = P.x + f[0] * off.forward + r[0] * off.right, bz = P.z + f[1] * off.forward + r[1] * off.right;
-  let ax = P.x, az = P.z;
-  if (off.meet) {   // same-direction pair (Romance pack): both walk to the middle, A in front, B 'off.forward' (negative = behind) relative to A
-    const mx = (P.x + npc.x) / 2, mz = (P.z + npc.z) / 2; ax = mx - f[0] * off.forward / 2; az = mz - f[1] * off.forward / 2; bx = mx + f[0] * off.forward / 2; bz = mz + f[1] * off.forward / 2;
-    [ax, az] = world.collide(ax, az, 0.2);
-  }
-  [bx, bz] = world.collide(bx, bz, 0.2);
+  // Keep one stage even when a negative offset puts B behind A.
+  view ??= { x:(P.x+npc.x)/2, z:(P.z+npc.z)/2, heading:Math.atan2(npc.x-P.x,npc.z-P.z), height:1.0 };
+  const h=view.heading, sin=Math.sin(h), cos=Math.cos(h);
+  const dx=(sin*off.forward-cos*(off.right??0))/2;
+  const dz=(cos*off.forward+sin*(off.right??0))/2;
+  const [ax,az]=world.collide(view.x-dx,view.z-dz,.2);
+  const [bx,bz]=world.collide(view.x+dx,view.z+dz,.2);
   P.lock = { x: ax, z: az, heading: h, t: 0 }; npc.lock = { x: bx, z: bz, heading: h + THREE.MathUtils.degToRad(off.yawDeg ?? 180), t: 0 };
   const pa = P.ch.play(seqA, { loop: variant!==1, fade: 0.35, restart: true }), pb = npc.ch.play(seqB, { loop: variant!==1, fade: 0.35, restart: true });
   if (it.faceA) P.ch.setExpression(it.faceA, 600); if (it.faceB) npc.ch.setExpression(it.faceB, 600);
-  P.anim = npc.anim = { until: 1e9 }; G.pair = { npc, it, swap,variant,clipA: pa, clipB: pb, t0: G.clock };
-  $('pairbar').innerHTML = '<b>' + it.icon + ' ' + it.label + '</b> with ' + npc.name + '<small>Press E or Esc to stop</small>';
+  P.anim = npc.anim = { until: 1e9 }; G.pair = { view, npc, it, swap,variant,clipA: pa, clipB: pb, t0: G.clock };
+  $('pairbar').innerHTML = '<b>' + it.icon + ' ' + it.label + '</b> with ' + npc.name + '<small>Drag to orbit · Pinch to zoom · Two fingers to lift</small>';
   const controls = document.createElement('div'); controls.className = 'pair-controls';
-  for (const [label,fn] of [['Previous',()=>cyclePair(-1)],['Stop',()=>stopPair()],['Next',()=>cyclePair(1)]]) {
+  for (const [label,fn] of [['Previous',()=>cyclePair(-1)],['Stop',()=>stopPair()],['Next',()=>cyclePair(1)],['Hide',()=>cleanView(true)]]) {
     const b = document.createElement('button'); b.textContent = label; b.onclick = fn; controls.append(b);
   }
   $('pairbar').append(controls);
   if(keys){
     const extra=document.createElement('div');extra.className='pair-controls local-controls';
     const variants=['Loop','Finish','Pose 1','Pose 2'];
-    const change=(role,v)=>{if(G.paused)return;stopPair(false);startPair(npc,it,role,v,h)};
+    const change=(role,v)=>{if(G.paused)return;stopPair(false);startPair(npc,it,role,v,view)};
     for(const [i,label] of [...variants,'Swap'].entries()){
       const button=document.createElement('button');button.textContent=label;
       button.setAttribute('aria-pressed',String(i===4?swap:i===variant));
@@ -486,6 +501,11 @@ function updatePairProp() {
     pairProp.rotation.y=h;pairProp.receiveShadow=true;
     scene.add(pairProp);
   }
+  if (pairProp && p?.it.scenery === 'Wall') {
+    const h = pairProp.rotation.y;
+    pairProp.visible = (camera.position.x-pairProp.position.x)*Math.sin(h) +
+      (camera.position.z-pairProp.position.z)*Math.cos(h) < 0;
+  }
   if (!p || !p.it.prop || pairProp || p.propDone) return;
   const sitter = p.it.prop.sitter === 'A' ? G.player : p.npc; if (G.player.lock?.t < 1 || p.npc.lock?.t < 1 || !sitter.ch.cur || sitter.ch.cur.getEffectiveWeight() < 0.99) return;
   p.propDone = true; sitter.ch.root.updateMatrixWorld(true);
@@ -503,10 +523,11 @@ function cyclePair(direction) {
   if (options.length < 2) return;
   const index = options.findIndex(it => it.id === pair.it.id);
   const next = options[(index + direction + options.length) % options.length];
-  if (next && next.id !== pair.it.id) { stopPair(false); startPair(pair.npc,next); }
+  if (next && next.id !== pair.it.id) { stopPair(false); startPair(pair.npc,next,false,0,pair.view); }
 }
 function stopPair(reward = true) {
   releaseDuet(G.pair); removePairProp(); const p = G.pair; if (!p) return; for (const a of [G.player, p.npc]) { a.lock = null; a.anim = null; a.ch.setExpression('neutral', 0.01); } p.npc.timer = 2; p.npc.state = 'idle'; G.pair = null; hide('pairbar');
+  if (reward) cleanView(false);
   if (reward) p.npc.st.mood = Math.min(100, p.npc.st.mood + 6); persist();
 }
 function lockStep(a, h) { const l = a.lock; l.t = Math.min(1, l.t + h / 0.6); const k = l.t * l.t * (3 - 2 * l.t), s = Math.min(1, 6 * h);
@@ -604,8 +625,9 @@ function stepFixed(h) {
 const _ray = new THREE.Raycaster(), _dir = new THREE.Vector3(), _o = new THREE.Vector3();
 function updateCamera(dt) {
   const P = G.player, c = G.cam; let tx = P.x, tz = P.z, ty = groundY(P.x, P.z) + 1.35;
-  if (G.pair) { tx = (P.x + G.pair.npc.x) / 2; tz = (P.z + G.pair.npc.z) / 2; ty -= 0.1; } else if (G.menu) { tx = P.x * 0.6 + G.menu.a.x * 0.4; tz = P.z * 0.6 + G.menu.a.z * 0.4; }
+  if (G.pair) { const v=G.pair.view; tx=v.x; tz=v.z; ty=groundY(tx,tz)+v.height; } else if (G.menu) { tx = P.x * 0.6 + G.menu.a.x * 0.4; tz = P.z * 0.6 + G.menu.a.z * 0.4; }
   const k = 1 - Math.exp(-7 * dt); c.t.x += (tx - c.t.x) * k; c.t.y += (ty - c.t.y) * k; c.t.z += (tz - c.t.z) * k;
+  if (G.pair) { tx=c.t.x; ty=c.t.y; tz=c.t.z; }
   const want = c.dist * (G.pair ? 1.25 : 1), cp = Math.cos(c.pitch);
   _dir.set(Math.sin(c.yaw) * cp, Math.sin(c.pitch), Math.cos(c.yaw) * cp).normalize();
   // third-person camera collision: cast from the look target towards the camera; stop short of buildings/props

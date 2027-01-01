@@ -89,8 +89,27 @@ try{
  });
  await page.locator('[data-act="__intimate"]:enabled').tap();
  await page.locator('[data-act="local_0"]').tap();
+ await page.getByRole('button',{name:'Hide',exact:true}).tap();
+ if(await page.locator('#pairbar, #tags, #hud').evaluateAll(nodes=>nodes.some(n=>n.getClientRects().length)))throw Error('Overlay still visible');
+ const yaw=await page.evaluate(()=>window.__game.G.cam.yaw);
+ for(let i=0;i<4;i++){
+   await page.mouse.move(370,310);await page.mouse.down();await page.mouse.move(60,310);await page.mouse.up();
+ }
+ if(Math.abs(await page.evaluate(()=>window.__game.G.cam.yaw)-yaw)<2*Math.PI)throw Error('Orbit blocked');
+ await page.getByRole('button',{name:'Show controls'}).tap();
+ const framing=()=>page.evaluate(()=>{
+   const {pair,player,cam}=window.__game.G;
+   return JSON.stringify([pair.view,player.lock.heading,cam.yaw,cam.pitch,cam.dist]);
+ });
+ const before=await framing();
+ await page.getByRole('button',{name:'Next',exact:true}).tap();
+ if(await framing()!==before || await page.evaluate(()=>window.__game.state().pair)==='local_0')throw Error('Next changed framing or failed');
+ await page.getByRole('button',{name:'Previous',exact:true}).tap();
+ if(await framing()!==before)throw Error('Previous changed framing');
+ console.log('360 orbit, Hide/Show and stable camera passed');
  for(const word of ['Swap','Pose 1','Pose 2','Finish','Loop']){
    await page.getByRole('button',{name:word,exact:true}).tap();
+   if(await framing()!==before)throw Error(word+' changed framing');
    if(!(await page.evaluate(()=>window.__game.G.pair.clipA.startsWith('rp_private_'))))throw Error('Pair import fallback');
  }
  await page.getByRole('button',{name:'Stop',exact:true}).tap();

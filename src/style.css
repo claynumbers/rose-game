@@ -100,3 +100,13 @@ body.touchui #select .panel{touch-action:pan-y}
 #pairbar .local-controls{margin-top:5px;flex-wrap:wrap}
 #pairbar .local-controls button{padding:6px 9px;font-size:13px}
 #pairbar .local-controls [aria-pressed=true]{background:#813961;color:#fff}
+
+#pairbar .pair-controls button{margin:0;padding:6px 9px;min-width:44px}
+#pairbar small{margin:3px 0 7px;font-size:11px}
+#restore-view{display:none;position:fixed;z-index:31;bottom:max(12px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));width:44px;height:44px;padding:0;border-radius:50%;background:#100e1866;border:1px solid #ffffff60}
+.clean-view #restore-view{display:grid;place-items:center}
+.clean-view :is(#hud,#tags,#toast,#prompt,#pairbar,#touch,#invitation,#buzz){display:none!important}
+@media(max-width:480px),(max-height:480px){
+  body #pairbar{padding:8px;width:max-content;max-width:calc(100% - 20px)}
+  #pairbar .pair-controls button{font-size:13px;padding:5px 6px;flex:1;white-space:nowrap}
+}
