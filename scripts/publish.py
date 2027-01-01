@@ -31,7 +31,7 @@ else:
     assets=Path(current[1].decode())/'assets'
     bundles=list(assets.glob('rose-*.js'))
     require(len(bundles)==1,'Expected one installed bundle')
-    encoded=re.search(rb'''["']([A-Za-z0-9+/]{100000,}={0,2})["']''',bundles[0].read_bytes())
+    encoded=re.search(rb"([A-Za-z0-9+/]{100000,}={0,2})",bundles[0].read_bytes())
     require(encoded,'Installed motion pack missing')
     payload=base64.b64decode(encoded[1],validate=True)
 require(hashlib.sha256(payload).hexdigest()=='c735b4e3f84340b17684ee7b50fba7a8621120ff576e760a93f69b713bd1f4a6','Motion verification failed')
