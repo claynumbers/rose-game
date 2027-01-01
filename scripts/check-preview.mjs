@@ -46,6 +46,8 @@ for(const c of roster.characters.filter(c=>['max','olivia','sam','kira'].include
    }
  });
  const target=rig(root), springs=new SpringSystem(root,undefined,c.springs);
+ let original=0, strong=0;
+ springs.setBodyMode('Strong');
  if(Object.keys(target.roles).length<22||springs.springs.length!==(c.id==='sam'?7:6))throw Error(c.id+JSON.stringify(Object.keys(target.roles)));
  for(const source of json('animation-library').sources.slice(0,2)){
   const src=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(Uint8Array.from(read('build-output'+source.url.slice(8))).buffer,'');
@@ -56,6 +58,12 @@ for(const c of roster.characters.filter(c=>['max','olivia','sam','kira'].include
    if(!clip.tracks.length||clip.tracks.some(t=>!t.values.every(Number.isFinite)))throw Error(name);
    const mixer=new AnimationMixer(root);mixer.clipAction(clip).play();
    for(let i=0;i<120;i++){springs.restore();mixer.update(1/120);root.updateMatrixWorld(true);springs.step(1/120);
+    if(i%10===0){
+     const total=()=>springs.jiggle.reduce((sum,s)=>sum+s.bone.quaternion.angleTo(s.restQ),0);
+     springs.setBodyMode('Original'); springs.apply(); original+=total();
+     springs.setBodyMode('Off'); springs.apply(); if(total()>.001)throw Error('Off mode '+c.id);
+     springs.setBodyMode('Strong'); springs.apply(); strong+=total();
+    }
     if(i%20===0){
      root.updateMatrixWorld(true);
      root.traverse(m=>{
@@ -80,6 +88,8 @@ for(const c of roster.characters.filter(c=>['max','olivia','sam','kira'].include
   }
  }
  if(!springs.springs.every(s=>s.maxSwing>0&&Number.isFinite(s.maxSwing)))throw Error('spring '+c.id);
+ if(!(strong>original*1.1))throw Error('Body motion '+c.id+' '+strong+' '+original);
+ console.log('Motion ratio',c.id,strong/original);
  console.log('Rig check passed',c.id);
 }
 

@@ -35,14 +35,18 @@ const loaders = new Loaders(renderer);
 
 // ---------- global state ----------
 const G = { cfg: null, roster: null, presets: null, library: null, save: null, running: false, paused: false, player: null, npcs: [], actors: [], menu: null, pair: null,
-  cam: { yaw: Math.PI, pitch: 0.28, dist: 3.4, t: new THREE.Vector3() }, keys: new Set(), clock: 0, emote: null, extraDefs: [], jiggleOn: true, fps: 0 };
+  cam: { yaw: Math.PI, pitch: 0.28, dist: 3.4, t: new THREE.Vector3() }, keys: new Set(), clock: 0, emote: null, extraDefs: [], bodyMode: "Strong", fps: 0 };
 const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return localStorage; } catch { const m = {}; return { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = v; } }; } })();
+const bodyModes = ['Strong', 'Original', 'Off'];
+const motionKey = location.pathname + ':bodyMotion';
 const persist = () => Soc.writeSave(store, G.save);
 clothFn = lvl => { for (const a of G.actors) setClothLevel(a.ch, lvl); };
 
 async function boot() {
   const [roster, cfg, presets, library] = await Promise.all(['/characters/roster.json', '/data/interactions.json', '/data/bonemap-presets.json', '/data/animation-library.json'].map(u => loaders.fetchJson(u)));
   Object.assign(G, { roster, cfg, presets, library, save: Soc.loadSave(store) });
+  const savedMode = store.getItem(motionKey);
+  if (bodyModes.includes(savedMode)) G.bodyMode = savedMode;
   idleCam(); requestAnimationFrame(frame);
   if (store.getItem(AGE_KEY) === '1') showSelect(); else show('agegate');
 }
@@ -124,7 +128,7 @@ async function startGame(playerId) {
   } catch (e) { console.error(e); $('load-title').textContent = 'Failed to load'; $('load-msg').textContent = String(e.message || e); return; }
   hide('loading'); show('hud'); $('hud-name').textContent = pdef.name;
   world.shells.forEach(m => m.visible = !G.save.shells.includes(m.userData.idx)); updateHud();
-  G.cam.yaw = G.player.heading + Math.PI; G.cam.t.set(0, 1.4, 12); G.running = true; persist();
+  G.cam.yaw = G.player.heading + Math.PI; G.cam.t.set(0, 1.4, 12); setJiggle(G.bodyMode); G.running = true; persist();
   if (DEBUG) console.log('[rose-game] ready', pdef.id, 'retargeted:', pch_info());
 }
 function pch_info() { return JSON.stringify(Object.fromEntries([G.player, ...G.npcs].map(a => [a.id, { clips: [...a.ch.clips.keys()].length, retargeted: a.ch.retargeted, springs: a.ch.springs?.springs.length || 0, h: +a.ch.measuredHeight.toFixed(2) }]))); }
@@ -177,17 +181,21 @@ renderer.domElement.addEventListener('wheel', e => { G.cam.dist = THREE.MathUtil
 function togglePause(force) {
   $('outing-info').textContent = [$('passport-title'),$('passport-stamps'),$('passport-goals')].map(e=>e.textContent).join(' · ');
   G.paused = force ?? !G.paused; G.paused ? show('pause') : hide('pause'); G.keys.clear();
-  $('pause').querySelector('[data-act=jiggle]').textContent = 'Jiggle: ' + (G.jiggleOn ? 'on' : 'off');
+  $('pause').querySelector('[data-act=jiggle]').textContent = 'Jiggle: ' + G.bodyMode;
 }
 $('pause').onclick = e => {
   const a = e.target.dataset?.act; if (!a) return;
   if (a === 'resume') togglePause(false);
   if (a === 'change') { togglePause(false); showSelect(); }
-  if (a === 'jiggle') { setJiggle(!G.jiggleOn); e.target.textContent = 'Jiggle: ' + (G.jiggleOn ? 'on' : 'off'); }
+  if (a === 'jiggle') { setJiggle(bodyModes[(bodyModes.indexOf(G.bodyMode) + 1) % bodyModes.length]); e.target.textContent = 'Jiggle: ' + G.bodyMode; }
   if (a === 'quality') { qm.cycle(); qualityLabel(); }
   if (a === 'reset') { store.setItem(Soc.SAVE_KEY, ''); G.save = Soc.newSave(); G.save.player = G.player.id; world.shells.forEach(m => m.visible = true); G.npcs.forEach(n => n.st = Soc.npcState(G.save, n.id, n.npc.baseMood || 0)); updateHud(); persist(); togglePause(false); toast('Save reset'); }
 };
-function setJiggle(on) { G.jiggleOn = on; for (const a of G.actors) if (a.ch.springs) { a.ch.springs.strength = on ? (a.ch.def.springs.strength ?? 1) : 0; a.ch.springs.hairStrength = on ? (a.ch.def.springs.hairStrength ?? 1) : 0; } }
+function setJiggle(mode) {
+  G.bodyMode = bodyModes.includes(mode) ? mode : mode ? 'Strong' : 'Off';
+  for (const a of G.actors) a.ch.springs?.setBodyMode(G.bodyMode);
+  try { store.setItem(motionKey, G.bodyMode); } catch {}
+}
 
 // ---------- toast / hud ----------
 let toastT = 0; function toast(t) { const el = $('toast'); el.textContent = t; show('toast'); toastT = 2.4; }

@@ -146,6 +146,14 @@ export class SpringSystem {
     for (const s of this.springs) s.apply(s.kind === 'hair' ? this.hairStrength * Math.min(1, this.strength) : this.strength);
   }
   restore() { for (const s of this.springs) { s.bone.quaternion.copy(s.restQ); s.bone.scale.copy(s.restS); } }
+  setBodyMode(mode) {
+    for (const s of this.jiggle) {
+      const base = s.baseMotion ??= { gain: s.p.gain ?? 1, maxDeg: s.p.maxDeg };
+      const strong = mode === 'Strong';
+      s.p.gain = base.gain * (mode === 'Off' ? 0 : strong ? 1.65 : 1);
+      s.p.maxDeg = strong ? Math.min(34, base.maxDeg * 1.35) : base.maxDeg;
+    }
+  }
   get jiggle() { return this.springs.filter(s => s.kind === 'jiggle'); }
   setParam(kind, key, val) { for (const s of this.springs) if (s.kind === kind || (kind === 'breast' && s.bone.name.startsWith('J_Breast')) || (kind === 'glute' && s.bone.name.startsWith('J_Glute'))) s.p[key] = val; }
 }
