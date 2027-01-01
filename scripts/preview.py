@@ -12,7 +12,7 @@ for name,new in [('Xbot','movement'),('Michelle','samba')]:
     for key in ['meshes','materials','images','textures','samplers','extensions','extensionsRequired','extensionsUsed']:
         g.pop(key,None)
     for skin in g['skins']: skin.pop('inverseBindMatrices',None)
-    acc=[]; views=[]; out=bytearray(); mapping={}
+    fallback=0; acc=[]; views=[]; out=bytearray(); mapping={}
     for a in g['animations']:
         for s in a['samplers']:
             for k in ['input','output']:
@@ -20,9 +20,16 @@ for name,new in [('Xbot','movement'),('Michelle','samba')]:
                 if i not in mapping:
                     item=dict(g['accessors'][i])
                     view=dict(g['bufferViews'][item['bufferView']])
-                    start=view.get('byteOffset',0)
-                    view['byteOffset']=len(out)
-                    out.extend(data[start:start+view['byteLength']])
+                    ext=view.get('extensions',{}).get('EXT_meshopt_compression')
+                    part=ext or view
+                    assert part['buffer']==0,view
+                    start=part.get('byteOffset',0)
+                    part['byteOffset']=len(out)
+                    out.extend(data[start:start+part['byteLength']])
+                    if ext:
+                        view['buffer']=1
+                        view['byteOffset']=fallback
+                        fallback+=(view['byteLength']+3)//4*4
                     out.extend(bytes(-len(out)%4))
                     item['bufferView']=len(views)
                     views.append(view)
@@ -30,6 +37,9 @@ for name,new in [('Xbot','movement'),('Michelle','samba')]:
                     acc.append(item)
                 s[k]=mapping[i]
     g.update(accessors=acc,bufferViews=views,buffers=[dict(byteLength=len(out))])
+    if fallback:
+        g['extensionsUsed']=g['extensionsRequired']=['EXT_meshopt_compression']
+        g['buffers'].append(dict(byteLength=fallback,extensions={'EXT_meshopt_compression':{'fallback':True}}))
     j=json.dumps(g).encode()
     j+=b' '*(-len(j)%4)
     (root/f'animations/{new}.glb').write_bytes(struct.pack('<4sIIII',b'glTF',2,28+len(j)+len(out),len(j),0x4E4F534A)+j+struct.pack('<II',len(out),0x004E4942)+out)
