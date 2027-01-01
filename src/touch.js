@@ -14,12 +14,12 @@ export function createTouch({ onE, onT, onMenu }) {
     knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; const m = Math.min(1, l / RAD); const dead = m < 0.12;
     S.x = dead ? 0 : dx / RAD; S.y = dead ? 0 : -dy / RAD; e.preventDefault(); });
   const end = e => { if (e.pointerId !== pid) return; pid = null; S.active = false; S.x = S.y = 0; joy.classList.remove('on'); knob.style.transform = ''; };
-  zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
+  zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end); zone.addEventListener('lostpointercapture', end);
   const tap = (id, fn) => { const b = root.querySelector(id); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); fn(b); }); };
   tap('#tb-e', () => onE()); tap('#tb-t', () => onT()); tap('#tb-menu', () => onMenu());
   tap('#tb-run', b => { S.run = !S.run; b.classList.toggle('on', S.run); });
   S.show = on => { S.visible = on; root.classList.toggle('hidden', !on); document.body.classList.toggle('touchui', on); };
-  S.setPlaying = on => root.classList.toggle('playing', on);
+  S.setPlaying = on => { root.classList.toggle('playing', on); if (!on && pid !== null) { if (zone.hasPointerCapture(pid)) zone.releasePointerCapture(pid); end({pointerId:pid}); } };
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
   if (coarse || (navigator.maxTouchPoints || 0) > 0 && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) S.show(true);
   addEventListener('touchstart', () => { if (!S.visible) S.show(true); }, { passive: true, once: true });

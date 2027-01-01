@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "test:social": "node e2e/social-check.mjs",
-    "e2e": "node e2e/play.mjs"
+    "e2e": "node e2e/play.mjs",
+    "test:passport": "node e2e/passport-check.mjs"
   },
   "dependencies": {
     "postprocessing": "^6.39.6",
