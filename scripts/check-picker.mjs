@@ -149,4 +149,32 @@ try{
  console.log('Torso focus, free camera, touch movement and recenter passed');
  await page.getByRole('button',{name:'Stop',exact:true}).tap();
  console.log('Automatic animation load, playback, swapping and cycling passed');
+ await page.evaluate(()=>{
+   const api=window.__game,g=api.G;
+   const key=code=>window.dispatchEvent(new KeyboardEvent('keydown',{code}));
+   const click=id=>{
+     const el=document.querySelector('#menu [data-act="'+id+'"]');
+     if(!el||el.disabled)throw Error('Missing '+id);
+     el.click();
+   };
+   const meet=a=>{
+     for(const [i,n] of g.npcs.entries())api.npcTo(n.id,g.player.x+6+i,g.player.z);
+     api.npcTo(a.id,g.player.x,g.player.z);
+     a.st.charm=100;a.st.mood=80;key('KeyE');
+     if(g.menu?.a!==a)throw Error('Wrong resident');
+   };
+   const [a,b]=g.npcs;
+   meet(a);click('rel-menu');click('rel-exclusive');click('__leave');
+   meet(b);click('__intimate');
+   if(g.menu.sub!=='warning')throw Error('Missing consequence preview');
+   click('__proceed');click('local_0');
+   if(a.st.charm!==75)throw Error('Missing penalty');
+   key('BracketRight');key('KeyE');
+   if(a.st.charm!==75)throw Error('Duplicate penalty');
+   key('Escape');
+ });
+ await page.locator('#pause [data-act=lovers]').tap();
+ if(!(await page.locator('#lover-list').innerText()).includes('Hurt'))throw Error('Missing relationship history');
+ await page.locator('#lover-back').tap();
+ console.log('Relationship conversation, warning, single penalty and Lovers menu passed');
 } finally {await browser.close()}

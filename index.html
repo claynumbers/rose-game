@@ -22,6 +22,7 @@
 <div id="pause" class="overlay hidden"><div class="panel center">
   <h2>Paused</h2><p id="outing-info"></p>
   <button data-act="resume">Resume</button>
+  <button data-act="lovers">♥ Lovers</button>
   <button data-act="change">Change character</button>
   <button data-act="jiggle">Jiggle: on</button>
   <button data-act="quality">Graphics: Auto</button>
@@ -29,6 +30,10 @@
   <p class="dim">WASD move · Shift run · drag = look · wheel = zoom<br>E interact / stop · T emotes · 1-9 pick menu item · Esc close<br>Touch: left thumb = move · drag right side = look · pinch = zoom</p>
 </div></div>
 
+<div id="lovers" class="overlay hidden"><section class="panel center" role="dialog" aria-labelledby="lover-title">
+  <div class="mrow"><h2 id="lover-title">♥ Lovers</h2><button id="lover-back">Back to pause</button></div>
+  <div id="lover-list"></div>
+</section></div>
 <div id="agegate" class="overlay hidden"><div class="panel center wide">
   <h1>Adults only (18+)</h1>
   <p>This game contains mature, sexual themes and is intended for adults. All characters depicted are adults.<br>By entering you confirm that you are at least 18 years old and that it is legal for you to view this content where you live.</p>

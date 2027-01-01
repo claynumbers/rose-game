@@ -1,3 +1,4 @@
+import * as Love from './relationships.js';
 import {loadInstalledPairs} from './local-pairs.js';
 import {poseDuet,releaseDuet,supportsDuet} from './duet.js';
 import * as Talk from './talk.js';
@@ -127,7 +128,7 @@ async function startGame(playerId) {
     p.heading = 0; p.setPos(0, 12); pch.place(0, 12, 0); pch.root.position.y = groundY(0, 12);
     for (const d of npcDefs) {
       const ch = await step(d, 'NPC'); scene.add(ch.root); const a = new Actor(ch, false, d.npc); const [hx, hz] = d.npc.home;
-      a.home = [hx, hz]; a.heading = Math.random() * 6.28; a.setPos(hx, hz); ch.place(hx, hz, a.heading); a.st = Soc.npcState(G.save, d.id, d.npc.baseMood || 0); G.npcs.push(a); G.actors.push(a); makeTag(a);
+      a.home = [hx, hz]; a.heading = Math.random() * 6.28; a.setPos(hx, hz); ch.place(hx, hz, a.heading); a.st = Soc.npcState(Love.book(G.save,playerId), d.id, d.npc.baseMood || 0); G.npcs.push(a); G.actors.push(a); makeTag(a);
     }
   } catch (e) { console.error(e); $('load-title').textContent = 'Failed to load'; $('load-msg').textContent = String(e.message || e); return; }
   hide('loading'); show('hud'); $('hud-name').textContent = pdef.name;
@@ -168,7 +169,7 @@ addEventListener('keydown', e => {
   if (/^Digit[1-9]$/.test(k)) { const btns = [...document.querySelectorAll('#menu button[data-n], #emotes button[data-n]')].filter(b => !b.disabled && b.offsetParent); const b = btns.find(b => b.dataset.n === k.slice(5)); if (b) b.click(); return; }
   G.keys.add(k);
 });
-function pressEsc() { if (G.menu) closeMenu(); else if (!$('emotes').classList.contains('hidden')) hide('emotes'); else if (G.pair) stopPair(); else togglePause(); }
+function pressEsc() { if (!$('lovers').classList.contains('hidden')) return backToPause(); if (G.menu) closeMenu(); else if (!$('emotes').classList.contains('hidden')) hide('emotes'); else if (G.pair) stopPair(); else togglePause(); }
 function pressE() { if (!G.running || G.paused) return; if (G.pair) stopPair(); else if (G.menu) closeMenu(); else interact(); }
 function pressT() { if (!G.running || G.paused || G.menu || G.pair) return; $('emotes').classList.contains('hidden') ? openEmotes() : hide('emotes'); }
 const TC = createTouch({ onE: pressE, onT: pressT, onMenu: () => { if (G.running) pressEsc(); } });
@@ -209,7 +210,7 @@ function togglePause(force) {
   const journal=$('island-diary')||document.createElement('details');
   journal.id='island-diary';journal.open=false;
   journal.innerHTML='<summary>Everybody Talks · Island diary</summary>';
-  for(const text of [...diary.history,...ties]){
+  for(const text of [diary.event && (Talk.headline(diary,residentName)+" · "+Talk.context(diary,residentName)),...diary.history,...ties].filter(Boolean)){
     const row=document.createElement('div');row.textContent=text;journal.appendChild(row);
   }
   $('outing-info').after(journal);
@@ -218,11 +219,12 @@ function togglePause(force) {
 }
 $('pause').onclick = e => {
   const a = e.target.dataset?.act; if (!a) return;
+  if (a === 'lovers') return openLovers();
   if (a === 'resume') togglePause(false);
   if (a === 'change') { togglePause(false); showSelect(); }
   if (a === 'jiggle') { setJiggle(bodyModes[(bodyModes.indexOf(G.bodyMode) + 1) % bodyModes.length]); e.target.textContent = 'Jiggle: ' + G.bodyMode; }
   if (a === 'quality') { qm.cycle(); qualityLabel(); }
-  if (a === 'reset') { store.setItem(Soc.SAVE_KEY, ''); G.save = Soc.newSave(); G.save.player = G.player.id; world.shells.forEach(m => m.visible = true); G.npcs.forEach(n => n.st = Soc.npcState(G.save, n.id, n.npc.baseMood || 0)); updateHud(); persist(); togglePause(false); toast('Save reset'); }
+  if (a === 'reset') { store.setItem(Soc.SAVE_KEY, ''); G.save = Soc.newSave(); G.save.player = G.player.id; world.shells.forEach(m => m.visible = true); G.npcs.forEach(n => n.st = Soc.npcState(love(), n.id, n.npc.baseMood || 0)); updateHud(); persist(); togglePause(false); toast('Save reset'); }
 };
 function setJiggle(mode) {
   G.bodyMode = bodyModes.includes(mode) ? mode : mode ? 'Strong' : 'Off';
@@ -320,11 +322,12 @@ function updateBuzz(){
 function talkMenu(a){
  const b=gossipBook();
  const memory=b.memory[a.id];
- let html=memory?'<div class="recalled">“'+memory+'”</div>':'';
+ let html=memory&&!G.menu.notice?'<div class="recalled">Last time with '+a.name+' · “'+memory+'”</div>':'';
  if(b.event?.to!==a.id)return html;
  const [line,...choices]=Talk.question(b,residentName);
- return '<div class="whisper"><strong>Everybody Talks</strong><p>'+line+'</p>'+
- choices.map((label,i)=>'<button class="mbtn" data-act="buzz'+(i+1)+'">'+label+'</button>').join('')+'</div>'+html;
+ const hints=Talk.effects(b,residentName);
+ return '<div class="whisper"><strong>Everybody Talks · '+Talk.headline(b,residentName).split(' · ')[0]+'</strong><p class="recap">'+Talk.context(b,residentName)+'</p><p>'+a.name+' · “'+line+'”</p>'+
+ choices.map((label,i)=>'<button class="mbtn" data-act="buzz'+(i+1)+'"><span>'+label+'</span><small>'+hints[i]+'</small></button>').join('')+'</div>'+html;
 }
 function houseParty(guests){
  closeMenu();stopEmote();
@@ -342,14 +345,21 @@ function houseParty(guests){
 }
 function talkChoice(a,index){
  const b=gossipBook();if(b.event?.to!==a.id)return;
+ const oldCharm=a.st.charm;
  const result=Talk.answer(b,index,G.save.gameTime,residentName);
  if(!result)return;
  a.st.charm=Math.max(0,Math.min(100,a.st.charm+result.delta));
+ if(result.delta>0)Love.care(love(),a.id);
+ if(b.crush&&love().partners[b.crush])delete b.crush;
+ const change=a.st.charm-oldCharm;
+ G.menu.notice=a.name+' · “'+result.line+'”'+(change?' ('+(change>0?'+':'')+change+' charm)':'')+
+   '<p>'+(b.event?'Next · '+Talk.headline(b,residentName)+' · '+Talk.context(b,residentName):'Story complete. Watch for another message on the island.')+'</p>';
+ G.menu.log='';
  G.save.gifts+=result.gifts;
  persist();
  if(result.party)houseParty(result.guests);
  else {
-   if(result.delta)toast((result.delta>0?'+':'')+result.delta+' charm · '+a.name);
+   if(change)toast((change>0?'+':'')+change+' charm · '+a.name);
    renderMenu();$('menu').scrollTop=0;
  }
  updateHud();
@@ -378,7 +388,7 @@ function partyHud(){
 function partyMenu(a){
  const b=guestList(), q=invites[a.id];
  if(!q)return '';
- if(nextGuest()===a) return '<div class="story-copy">'+q[0]+'</div>'+[1,2].map(i=>'<button class="mbtn story" data-act="vote'+i+'">'+q[i]+'</button>').join('');
+ if(nextGuest()===a) return '<div class="story-copy"><strong>Secret party · Help '+a.name+' choose</strong><br>'+q[0]+'</div>'+[1,2].map(i=>'<button class="mbtn story" data-act="vote'+i+'">'+q[i]+'</button>').join('');
  if(!nextGuest() && b.last===a.id)return '<button class="mbtn story" data-act="party">Start the dance party</button>';
  return b.votes[a.id]?'<div class="story-copy">Party plan · '+q[b.votes[a.id]]+'</div>':'';
 }
@@ -406,6 +416,66 @@ function partyPick(a,id){
  G.menu.log=nextGuest()?'You’re in. Find '+nextGuest().name+' next.':'Everyone’s in!';
  persist();partyHud();renderMenu();
 }
+const love=()=>Love.book(G.save,G.player.id);
+const partnerNames=ids=>ids.map(residentName).join(', ');
+const button=(act,label,why='')=>'<button class="mbtn" data-act="'+act+'"'+(why?' disabled':'')+'>'+label+(why?'<small>'+why+'</small>':'')+'</button>';
+const terms={
+ exclusive:'Just us. Intimacy with anyone else breaks this agreement.',
+ open:'We can be intimate with others, but we stay each other’s only committed partner.',
+ poly:'We can date and be intimate with others. Every new partner must also agree to polyamory.'
+};
+function openLovers(){
+ const b=love(), ids=Object.keys(b.partners);
+ const cards=ids.map(id=>{
+   const p=b.partners[id], st=b.npcs[id], a=G.npcs.find(x=>x.id===id);
+   const minutes=Math.ceil(((b.timers[id]??b.time+600)-b.time)/60);
+   return '<article><div class="mrow"><b>'+residentName(id)+'</b><strong>'+Love.labels[p.mode]+'</strong></div>'+
+    '<div class="mrow">Charm '+st.charm+'/100 · '+Soc.moodInfo(G.cfg,st.mood).label+'<small>'+(a?Math.round(distanceTo(a))+' m away':'Away')+'</small></div>'+
+    '<progress max="100" value="'+st.charm+'"></progress>'+
+    (p.hurt?'<p class="bad">Hurt by your encounter with '+residentName(p.hurt)+'. Talk in person to apologize.</p>':'')+
+    (st.charm<G.cfg.intimateThreshold?'<p>Reconnect through conversation or gifts.</p>':'')+
+    '<small>'+terms[p.mode]+(st.charm?' Next drop in about '+Math.max(1,minutes)+' min.':'')+'</small></article>';
+ }).join('');
+ $('lover-list').innerHTML=(cards||'<article>No partners yet. Reach 60 charm and a neutral or better mood, then choose Relationships in a conversation. A flirt or a dance alone doesn’t start a relationship.</article>')+
+ '<p>Discuss agreements in person. Positive interactions give you 10 minutes before charm drops by 5, then 5 every 5 minutes of play. No offline decay.</p>';
+ hide('pause');show('lovers');$('lover-list').scrollTop=0;
+}
+function backToPause(){hide('lovers');show('pause')}
+$('lover-back').onclick=backToPause;
+function relationshipMenu(a){
+ const b=love(), p=b.partners[a.id];
+ let h='<div class="whisper"><strong>'+(p?Love.labels[p.mode]+' together':'Define the relationship')+'</strong>';
+ if(p?.hurt)h+='<p>“We agreed to be exclusive. You were with '+residentName(p.hurt)+' without talking to me first. That hurt.”</p>'+button('rel-sorry','Apologize and take responsibility');
+ else{
+   h+='<p>'+(p?'“What do you want our agreement to be?”':'“If we’re going to date, let’s be clear about what we both want.”')+'</p>';
+   for(const [mode,label] of Object.entries(Love.labels)){
+     const why=Love.reason(b,a.id,mode,a.st);
+     h+='<p>'+terms[mode]+'</p>'+button('rel-'+mode,p?.mode===mode?label+' · Current':'Ask to be '+label.toLowerCase(),p?.mode===mode?'Agreed':why);
+   }
+ }
+ return h+'</div>'+(p?button('rel-end','End relationship…'):'')+button('__back','Back');
+}
+function relationshipPick(a,id){
+ const m=G.menu,b=love(),p=b.partners[a.id];
+ m.notice='';
+ if(id==='rel-menu')m.sub='relationship';
+ else if(id==='rel-end'&&p)m.sub='breakup';
+ else if(id==='rel-confirm'&&p&&m.sub==='breakup'){
+   delete b.partners[a.id];m.notice='You and '+a.name+' ended your relationship.';
+   if(gossipBook().crush===a.id)delete gossipBook().crush;
+ }else if(id==='rel-sorry'&&Love.apologize(b,a.id)){
+   m.notice='“Thank you for owning it. We’re still exclusive. Let’s take time to rebuild.” Charm and mood still need to recover.';
+ }else{
+   const mode=id.slice(4);
+   if(!Love.agree(b,a.id,mode,a.st))return;
+   m.notice='“Yes, I want that too.” You and '+a.name+' agreed to be '+Love.labels[mode].toLowerCase()+'. '+terms[mode];
+   const diary=gossipBook();
+   if(diary.crush===a.id)delete diary.crush;
+   if(diary.event?.phase==='jealous'&&diary.event.to===a.id){diary.event=diary.pending||null;diary.pending=null}
+ }
+ if(m.notice){m.sub='main';m.log='';persist()}
+ renderMenu();$('menu').scrollTop=0;
+}
 function renderMenu() {
   const m = G.menu; if (!m) return; const a = m.a, st = a.st, cfg = G.cfg, mi = Soc.moodInfo(cfg, st.mood), unlocked = Soc.intimateUnlocked(st, cfg);
   let h = '<div class="mrow"><h3>' + a.name + '</h3><span title="Mood">' + mi.icon + ' ' + mi.label + '</span></div><div class="blurb">' + (a.npc.personality?.blurb || '') + '</div>' +
@@ -413,13 +483,20 @@ function renderMenu() {
     '<div class="bar"><i style="width:' + st.charm + '%"></i><span class="thr" style="left:' + cfg.intimateThreshold + '%"></span></div><div style="height:8px"></div>';
   let n = 0;
   if (m.sub === 'main') {
-    h += talkMenu(a) + partyMenu(a);
+    const partner=love().partners[a.id];
+    if(m.notice)h+='<div class="whisper">'+m.notice+'</div>';
+    h+=talkMenu(a)+button('rel-menu','♥ Relationships · '+(partner?(partner.hurt?'Hurt · Talk now':Love.labels[partner.mode]):'Discuss dating'))+partyMenu(a);
     for (const act of cfg.social) {
       const why = Soc.blockReason(act, st, G.save, G.save.gameTime), ch = Math.round(Soc.chanceOf(act, st, a.npc.personality, cfg) * 100); n++;
       h += '<button class="mbtn" data-n="' + n + '" data-act="' + act.id + '"' + (why ? ' disabled' : '') + '><span><span class="n">' + n + '</span>' + act.icon + ' ' + act.label + '</span><small>' + (why ? why : ch + '%') + (act.cost ? ' · 🎁' + G.save.gifts : '') + '</small></button>';
     }
     n++; h += '<button class="mbtn" data-n="' + n + '" data-act="__intimate"' + (unlocked ? '' : ' disabled') + '><span><span class="n">' + n + '</span>🔞 Intimate ▸</span><small>' + (unlocked ? 'unlocked' : '🔒 charm ' + cfg.intimateThreshold) + '</small></button>';
-  } else {
+  } else if(m.sub==='relationship')h+=relationshipMenu(a);
+  else if(m.sub==='breakup')h+='<p>End your relationship with '+a.name+'?</p>'+button('rel-confirm','Yes, end it')+button('rel-menu','Stay together');
+  else if(m.sub==='warning'){
+    h+='<div class="whisper"><strong>Exclusive agreement</strong><p>Being intimate with '+a.name+' will hurt '+partnerNames(Love.atRisk(love(),a.id))+' (−25 charm, −30 mood each). Talk with them about opening the relationship first to avoid this.</p></div>'+button('__back','Go back')+button('__proceed','Continue anyway');
+  }else {
+    if(Love.atRisk(love(),a.id).length)h+='<div class="whisper">This would break your agreement with '+partnerNames(Love.atRisk(love(),a.id))+'.</div>';
     for (const it of cfg.intimate) {
       const why = intimateWhy(it, a); n++;
       h += '<button class="mbtn" data-n="' + n + '" data-act="' + it.id + '"' + (why ? ' disabled' : '') + '><span><span class="n">' + n + '</span>' + it.icon + ' ' + it.label + '</span><small>' + (why || '') + '</small></button>';
@@ -432,17 +509,23 @@ function renderMenu() {
 }
 function pick(id) {
   const m = G.menu; if (!m) return; const a = m.a;
+  if(id.startsWith('rel-'))return relationshipPick(a,id);
+  m.notice='';
   if (id.startsWith('buzz'))return talkChoice(a,Number(id.slice(-1)));
   if (['vote1','vote2','party'].includes(id)) return partyPick(a,id);
   if (id === '__leave') return closeMenu();
-  if (id === '__intimate') { m.sub = 'intimate'; m.log = ''; return renderMenu(); }
-  if (id === '__back') { m.sub = 'main'; return renderMenu(); }
+  if (id === '__intimate' || (id==='__proceed'&&m.sub==='warning')) {
+    m.sub=id==='__intimate'&&Love.atRisk(love(),a.id).length?'warning':'intimate';
+    m.log='';renderMenu();$('menu').scrollTop=0;return;
+  }
+  if (id === '__back') { m.sub = 'main'; renderMenu();$('menu').scrollTop=0;return; }
   if (m.sub === 'intimate') { const it = G.cfg.intimate.find(x => x.id === id); if (it && !intimateWhy(it, a)) { closeMenu(); startPair(a, it); } return; }
   const act = G.cfg.social.find(x => x.id === id); if (!act) return;
   const r = Soc.runAction(act, a.st, G.save, a.npc.personality, G.cfg, G.save.gameTime, rng, a.name, LUCK);
   if (!r.ok) { m.log = 'Not available: ' + r.blocked; m.logCls = 'bad'; return renderMenu(); }
   m.log = r.text + ' <b>(' + (r.dCharm >= 0 ? '+' : '') + r.dCharm + ' charm)</b>' + (r.win ? '' : ' <i>Failed (' + Math.round(r.chance * 100) + '% chance)</i>') + (r.crossed ? '<br>💖 <b>Intimate options unlocked!</b>' : ''); m.logCls = r.win ? 'ok' : 'bad';
-  if(id==='flirt' && r.win){Talk.flirt(gossipBook(),a.id,G.save.gameTime);persist()}
+  if(r.win)Love.care(love(),a.id);
+  if(id==='flirt' && r.win && !love().partners[a.id]){if(love().partners[gossipBook().crush])delete gossipBook().crush;Talk.flirt(gossipBook(),a.id,G.save.gameTime);persist()}
   a.lastResult = { id, win: r.win, dCharm: r.dCharm };
   a.playOnce(act.anim?.B || ['agree'], r.win ? (act.id === 'flirt' ? 'smirk' : 'smile') : 'neutral'); G.player.playOnce(act.anim?.A || ['agree'], r.win ? 'smile' : 'neutral');
   passportEvent({ type: 'social', npc: a.id, action: id, win: r.win }); renderMenu();
@@ -483,6 +566,7 @@ function startPair(npc, it, swap=false, variant=0, view=null) {
   
   const P = G.player, off = swap ? {...it.offset,forward:-it.offset.forward} : it.offset || { forward: 0.8, right: 0, yawDeg: 180 };
   // Keep one stage even when a negative offset puts B behind A.
+  const entering=!view;
   view ??= { x:(P.x+npc.x)/2, z:(P.z+npc.z)/2, heading:Math.atan2(npc.x-P.x,npc.z-P.z), lift:0, free:null };
   const h=view.heading, sin=Math.sin(h), cos=Math.cos(h);
   const dx=(sin*off.forward-cos*(off.right??0))/2;
@@ -493,6 +577,11 @@ function startPair(npc, it, swap=false, variant=0, view=null) {
   const pa = P.ch.play(seqA, { loop: variant!==1, fade: 0.35, restart: true }), pb = npc.ch.play(seqB, { loop: variant!==1, fade: 0.35, restart: true });
   if (it.faceA) P.ch.setExpression(it.faceA, 600); if (it.faceB) npc.ch.setExpression(it.faceB, 600);
   P.anim = npc.anim = { until: 1e9 }; G.pair = { view, npc, it, swap,variant,clipA: pa, clipB: pb, t0: G.clock };
+  if(entering && pa && pb){
+    const hurt=Love.encounter(love(),npc.id);
+    if(hurt.length)toast(partnerNames(hurt)+' · Hurt · −25 charm · −30 mood');
+    persist();
+  }
   $('pairbar').innerHTML = '<b>' + it.icon + ' ' + it.label + '</b> with ' + npc.name + '<small>Drag to orbit · Pinch to zoom · Two fingers to lift</small>';
   const controls = document.createElement('div'); controls.className = 'pair-controls';
   for (const [label,fn] of [['Previous',()=>cyclePair(-1)],['Stop',()=>stopPair()],['Next',()=>cyclePair(1)],['Hide',()=>cleanView(true)],['Free Cam',()=>toggleCamera(view)]]) {
@@ -583,7 +672,7 @@ function emoteList(ch) {
   if (ch.def.emotes) return ch.def.emotes.filter(ok);
   return [...ch.clips.keys()].filter(n => !['idle', 'walk', 'run'].includes(n)).map(n => ({ label: n, clip: n })).filter(ok);
 }
-function intimateWhy(it, npc) { if(it.duet && (!supportsDuet(G.player.ch)||!supportsDuet(npc.ch)))return "needs paired rig"; return Soc.intimateBlock(it, npc.st, G.cfg, { player: G.player.ch.def, npc: npc.ch.def }); }
+function intimateWhy(it, npc) { if(love().partners[npc.id]?.hurt)return "apologize first"; if(it.duet && (!supportsDuet(G.player.ch)||!supportsDuet(npc.ch)))return "needs paired rig"; return Soc.intimateBlock(it, npc.st, G.cfg, { player: G.player.ch.def, npc: npc.ch.def }); }
 function openEmotes() {
   const list = emoteList(G.player.ch); if (!list.length) { toast('No emotes for this character'); return; }
   let h = '<h3>Emotes</h3>'; list.forEach((e, i) => { h += '<button class="mbtn" data-n="' + (i + 1) + '" data-i="' + i + '"><span><span class="n">' + (i + 1) + '</span>' + e.label + '</span></button>'; });
@@ -610,6 +699,7 @@ function stepFixed(h) {
     } else { P.drive(0, 0, 0, h); if (G.menu) P.turnTo(G.menu.a.x, G.menu.a.z, h); }
     P.locomotion();
   }
+  if(!document.hidden)Love.tick(love(),G.npcs,h,G.menu?.a.id??G.pair?.npc.id);
   if(G.clock>=nextCheck){nextCheck=G.clock+.5;islandTick()}
   const story=gossipBook().event;
   // NPCs

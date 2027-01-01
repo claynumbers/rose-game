@@ -52,7 +52,7 @@ export function question(b,name){
  case 'check':return [(e.spread?'It got back to me. ':'')+(e.truth?'It’s true. ':'Nope. ')+stories[e.claim][e.truth?1:2],e.spread?'Own up and apologize':'I’ll keep it private','Tell '+n(e.source)+' what happened'];
  case 'letter':return ['Someone slipped a note into my bag for you. “I saved you the last dance.” The signature starts with '+n(e.admirer)[0]+'.','Who wrote it?','Leave it sealed'];
  case 'date':return ['Okay, it was me. I was hoping you’d come to my house party. Just us and a couple of friends.','Go to the party','Let’s stay friends'];
- case 'jealous':return ['I thought we had something. Then I saw you flirting with '+n(e.other)+'. Where does that leave us?', 'I still like you','I want to see other people'];
+ case 'jealous':return ['I saw you flirting with '+n(e.other)+'. Where does that leave us?', 'I still like you','I want to see other people'];
  }
 }
 export function answer(b,index,now,name){
@@ -64,7 +64,7 @@ export function answer(b,index,now,name){
  function end(){b.event=null;b.round++;b.due=now+18}
  switch(phase){
  case 'tip':
-   if(index===1){go('check',e.a);line='Ask me again after you hear her side.'}
+   if(index===1){go('check',e.a);line='Hear her side before you decide.'}
    if(index===2){go('relay',e.admirer);line='I hope you know who you can trust.'}
    if(index===3){delta=4;go('letter',actor);line='I knew you could keep a secret.'}
    break;
@@ -97,4 +97,28 @@ export function headline(b,n){
  const e=b.event;
  if(!e)return '';
  return ({tip:'Has gossip',relay:'Share?',check:'Check the story',letter:'A note for you',date:'Secret admirer',jealous:'Wants answers'})[e.phase]+' · '+n(e.to);
+}
+
+export function context(b,n){
+ const e=b.event;if(!e)return '';
+ if(e.phase==='jealous')return n(e.to)+' saw you flirt with '+n(e.other)+'. Clarify your feelings. This won’t change a relationship agreement.';
+ const rumor=n(e.a)+' and '+n(e.c)+' '+stories[e.claim][0]+'.';
+ switch(e.phase){
+ case 'tip':return n(e.source)+' has an unverified story. Decide who gets to hear it.';
+ case 'relay':return n(e.source)+' told you that '+rumor+' Repeating it to '+n(e.admirer)+' could get back to '+n(e.a)+'.';
+ case 'check':return (e.spread?n(e.admirer)+' passed it on. ':'You’re checking directly. ')+n(e.source)+' said '+rumor+' Here’s '+n(e.a)+'’s side.';
+ case 'letter':return n(e.to)+' has a separate message from a secret admirer. You can follow the clue or end the story here.';
+ case 'date':return n(e.to)+' wrote the note '+n(e.source)+' delivered. The dance is a party invitation. You can discuss dating separately.';
+ }
+}
+export function effects(b,n){
+ const e=b.event;
+ switch(e.phase){
+ case 'tip':return ['Hear her side','Decide what to share','+4 charm · Get the note'];
+ case 'relay':return ['It will reach '+n(e.a),'Ask '+n(e.a)+' privately'];
+ case 'check':return [e.spread?'+1 charm':'+6 charm','−4 charm'];
+ case 'letter':return ['Meet the admirer','End this story'];
+ case 'date':return ['+6 charm · +2 gifts','+2 charm'];
+ case 'jealous':return ['+3 charm','−2 charm'];
+ }
 }
