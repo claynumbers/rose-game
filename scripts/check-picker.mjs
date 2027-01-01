@@ -27,7 +27,7 @@ try{
    }
    catch{await route.abort()}
  });
- await page.goto('http://localhost/?debug');
+ await page.goto('http://localhost/?debug&map=tokyo');
  await page.locator('#age-yes').tap({timeout:12000});
  await page.locator('#cards .card').first().waitFor({timeout:10000});
  const ids=await page.locator('#cards .card').evaluateAll(els=>els.map(e=>e.dataset.id));
@@ -165,6 +165,15 @@ try{
    };
    const [a,b]=g.npcs;
    meet(a);click('rel-menu');click('rel-exclusive');click('__leave');
+   for(let i=0;i<3;i++){
+     meet(b);
+     const diary=JSON.stringify(g.save.everybodyTalks),x=g.player.x;
+     click('hotels');click('suite-'+i);click('local_0');
+     if(!api.state().privateRoom||g.player.x<100)throw Error('Room missing');
+     key('BracketRight');key('KeyE');
+     if(api.state().privateRoom||g.player.x!==x||a.st.charm!==100||diary!==JSON.stringify(g.save.everybodyTalks))throw Error('Room privacy failed');
+   }
+   console.log('Tokyo private visits, cycling, checkout passed');
    meet(b);click('__intimate');
    if(g.menu.sub!=='warning')throw Error('Missing consequence preview');
    click('__proceed');click('local_0');

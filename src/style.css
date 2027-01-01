@@ -134,3 +134,9 @@ body.touchui #select .panel{touch-action:pan-y}
 #menu .whisper button{align-items:center;gap:10px}
 #menu .whisper button small{color:#ffdfac;text-align:right;max-width:46%}
 #menu .whisper p{margin:6px 0 10px}
+
+.maps{display:flex;align-items:stretch;justify-content:center;gap:6px;margin-bottom:10px}
+.maps a{display:grid;place-items:center;border-radius:12px;padding:6px 12px;min-height:44px;text-decoration:none;color:#fbeafd;background:#32243d;border:1px solid #694163;font-weight:600;font-size:13px}
+.maps [aria-current]{border-color:#ff79ad;background:#653451;color:#fff}
+#menu [data-act=hotels]{color:#ffd3ea;background:linear-gradient(100deg,#742454,#38205f)}
+#menu [data-act^=suite-]{min-height:46px;align-items:center;color:#ffdcaa}

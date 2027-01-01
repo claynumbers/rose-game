@@ -3,7 +3,8 @@ import {loadInstalledPairs} from './local-pairs.js';
 import {poseDuet,releaseDuet,supportsDuet} from './duet.js';
 import * as Talk from './talk.js';
 import * as THREE from 'three';
-import { buildWorld, groundY, BOUNDS } from './world.js';
+import {buildTokyo,hotels} from './tokyo.js';
+import { buildWorld, groundY as islandGround } from './world.js';
 import { Loaders, loadCharacter, setClothLevel } from './character.js';
 import * as Soc from './social.js';
 import { QualityManager, detectDevice } from './quality.js';
@@ -12,6 +13,8 @@ import { createTouch } from './touch.js';
 import { passportView, recordPassport } from './passport.js';
 
 const Q = new URLSearchParams(location.search);
+const tokyo=Q.get('map')==='tokyo';
+const groundY=tokyo?()=>0:islandGround;
 const DEBUG = Q.has('debug'), LUCK = Q.has('luck');
 const H = 1 / 120, $ = id => document.getElementById(id);
 const rng = Q.has('seed') ? Soc.mulberry32(+Q.get('seed')) : Math.random;
@@ -31,7 +34,7 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $('app').appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.12, 3000);
-world = buildWorld(scene, renderer, { preset: qm.preset });
+world = tokyo?buildTokyo(scene,renderer):buildWorld(scene, renderer, { preset: qm.preset });
 pipe = createPipeline(renderer, scene, camera);
 qm.set(false);
 function qualityLabel() { const b = document.querySelector('#pause [data-act=quality]'); if (b) b.textContent = 'Graphics: ' + qm.label(); }
@@ -44,6 +47,11 @@ const store = (() => { try { localStorage.setItem('_t', '1'); localStorage.remov
 const bodyModes = ['Strong', 'Original', 'Off'];
 const motionKey = '/preview/:bodyMotion';
 const persist = () => Soc.writeSave(store, G.save);
+for(const link of document.querySelectorAll('[data-map]')){
+ const url=new URL(location.href);url.searchParams.set('map',link.dataset.map);link.href=url.href;
+ if(link.dataset.map===(tokyo?'tokyo':'island')){link.setAttribute('aria-current','page');link.removeAttribute('href')}
+ link.onclick=()=>{if(G.save)persist()};
+}
 clothFn = lvl => { for (const a of G.actors) setClothLevel(a.ch, lvl); };
 
 async function boot() {
@@ -117,6 +125,7 @@ class Actor {
 
 async function startGame(playerId) {
   hide('select'); show('loading'); const defs = playableDefs(); const pdef = defs.find(d => d.id === playerId);
+  if(stay)checkOut();
   G.running = false; clearActors(); G.save.player = playerId; G.emote = null; G.menu = null; G.pair = null; cleanView(false); removePairProp();
   const npcDefs = [...G.roster.characters, ...G.extraDefs].filter(d => d.npc && d.id !== playerId && d.model.startsWith('/characters/'));
   const total = 1 + npcDefs.length; let n = 0;
@@ -127,11 +136,11 @@ async function startGame(playerId) {
     const p = new Actor(pch, true); p.radius = 0.32; G.player = p; G.actors.push(p);
     p.heading = 0; p.setPos(0, 12); pch.place(0, 12, 0); pch.root.position.y = groundY(0, 12);
     for (const d of npcDefs) {
-      const ch = await step(d, 'NPC'); scene.add(ch.root); const a = new Actor(ch, false, d.npc); const [hx, hz] = d.npc.home;
+      const ch = await step(d, 'NPC'); scene.add(ch.root); const a = new Actor(ch, false, d.npc); const [hx, hz] = tokyo?world.homes[G.npcs.length%world.homes.length]:d.npc.home;
       a.home = [hx, hz]; a.heading = Math.random() * 6.28; a.setPos(hx, hz); ch.place(hx, hz, a.heading); a.st = Soc.npcState(Love.book(G.save,playerId), d.id, d.npc.baseMood || 0); G.npcs.push(a); G.actors.push(a); makeTag(a);
     }
   } catch (e) { console.error(e); $('load-title').textContent = 'Failed to load'; $('load-msg').textContent = String(e.message || e); return; }
-  hide('loading'); show('hud'); $('hud-name').textContent = pdef.name;
+  hide('loading'); show('hud'); $('hud-name').textContent = pdef.name+(tokyo?' · 東京':'');
   world.shells.forEach(m => m.visible = !G.save.shells.includes(m.userData.idx)); updateHud();
   G.cam.yaw = G.player.heading + Math.PI; G.cam.t.set(0, 1.4, 12); setJiggle(G.bodyMode); G.running = true; persist();
   if (DEBUG) console.log('[rose-game] ready', pdef.id, 'retargeted:', pch_info());
@@ -237,7 +246,8 @@ let toastT = 0; function toast(t) { const el = $('toast'); el.textContent = t; s
 function updateHud() {
   partyHud();
   $('hud-gifts').textContent = '🎁 ' + G.save.gifts;
-  $('hud-shells').textContent = '🐚 ' + G.save.shells.length + '/' + world.shells.length;
+  if(tokyo)$('hud-shells').title='Collect city gems';
+  $('hud-shells').textContent = (tokyo?'💎 ':'🐚 ') + G.save.shells.length + '/' + world.shells.length;
   const p = passportView(G.save, G.npcs.length, world.shells.length);
   $('passport-title').textContent = p.title + ' · Outing ' + p.outing;
   $('passport-stamps').textContent = p.stamps + (p.stamps === 1 ? ' stamp' : ' stamps');
@@ -263,7 +273,7 @@ function nearest() {
 }
 function interact() {
   const t = nearest(); if (!t) return;
-  if (t.kind === 'shell') { t.m.visible = false; G.save.shells.push(t.m.userData.idx); G.save.gifts++; if (!passportEvent({ type: 'shell' })) toast('Found a shell – +1 gift 🎁'); }
+  if (t.kind === 'shell') { t.m.visible = false; G.save.shells.push(t.m.userData.idx); G.save.gifts++; if (!passportEvent({ type: 'shell' })) toast((tokyo?'Found a gem':'Found a shell')+' – +1 gift 🎁'); }
   else openMenu(t.a);
 }
 function openMenu(a) {
@@ -334,7 +344,7 @@ function houseParty(guests){
  const crowd=[G.player,...G.npcs.filter(n=>guests.includes(n.id))];
  crowd.forEach((a,i)=>{
    const angle=2*Math.PI*i/crowd.length;
-   const [x,z]=world.collide(-22+1.55*Math.sin(angle),-5+1.55*Math.cos(angle),a.radius);
+   const [x,z]=world.collide((tokyo?0:-22)+1.55*Math.sin(angle),(tokyo?11:-5)+1.55*Math.cos(angle),a.radius);
    a.heading=angle+Math.PI;a.setPos(x,z);a.ch.place(x,z,a.heading);a.sync();
    a.state='idle';a.timer=15;
    const dance=emoteList(a.ch)[0];
@@ -486,17 +496,23 @@ function renderMenu() {
     const partner=love().partners[a.id];
     if(m.notice)h+='<div class="whisper">'+m.notice+'</div>';
     h+=talkMenu(a)+button('rel-menu','♥ Relationships · '+(partner?(partner.hurt?'Hurt · Talk now':Love.labels[partner.mode]):'Discuss dating'))+partyMenu(a);
+    if(tokyo)h+=button('hotels','♥ Love hotels · Private room',unlocked?'':'Needs '+cfg.intimateThreshold+' charm');
     for (const act of cfg.social) {
       const why = Soc.blockReason(act, st, G.save, G.save.gameTime), ch = Math.round(Soc.chanceOf(act, st, a.npc.personality, cfg) * 100); n++;
       h += '<button class="mbtn" data-n="' + n + '" data-act="' + act.id + '"' + (why ? ' disabled' : '') + '><span><span class="n">' + n + '</span>' + act.icon + ' ' + act.label + '</span><small>' + (why ? why : ch + '%') + (act.cost ? ' · 🎁' + G.save.gifts : '') + '</small></button>';
     }
     n++; h += '<button class="mbtn" data-n="' + n + '" data-act="__intimate"' + (unlocked ? '' : ' disabled') + '><span><span class="n">' + n + '</span>🔞 Intimate ▸</span><small>' + (unlocked ? 'unlocked' : '🔒 charm ' + cfg.intimateThreshold) + '</small></button>';
+  } else if(m.sub==='hotels'){
+    h+='<div class="whisper"><strong>Love hotels · Tokyo</strong><p>Invite '+a.name+' to a private suite. Partners won’t find out. No gossip, diary entry or broken agreement. Stop to return to the street.</p></div>';
+    hotels.forEach((hotel,i)=>{h+=button('suite-'+i,hotel.jp+' · '+hotel.name+' — '+hotel.theme)});
+    h+=button('__back','Back');
   } else if(m.sub==='relationship')h+=relationshipMenu(a);
   else if(m.sub==='breakup')h+='<p>End your relationship with '+a.name+'?</p>'+button('rel-confirm','Yes, end it')+button('rel-menu','Stay together');
   else if(m.sub==='warning'){
     h+='<div class="whisper"><strong>Exclusive agreement</strong><p>Being intimate with '+a.name+' will hurt '+partnerNames(Love.atRisk(love(),a.id))+' (−25 charm, −30 mood each). Talk with them about opening the relationship first to avoid this.</p></div>'+button('__back','Go back')+button('__proceed','Continue anyway');
   }else {
-    if(Love.atRisk(love(),a.id).length)h+='<div class="whisper">This would break your agreement with '+partnerNames(Love.atRisk(love(),a.id))+'.</div>';
+    if(m.hotel)h+='<div class="whisper">Private · '+m.hotel.name+' · Choose an interaction to check in.</div>';
+    else if(Love.atRisk(love(),a.id).length)h+='<div class="whisper">This would break your agreement with '+partnerNames(Love.atRisk(love(),a.id))+'.</div>';
     for (const it of cfg.intimate) {
       const why = intimateWhy(it, a); n++;
       h += '<button class="mbtn" data-n="' + n + '" data-act="' + it.id + '"' + (why ? ' disabled' : '') + '><span><span class="n">' + n + '</span>' + it.icon + ' ' + it.label + '</span><small>' + (why || '') + '</small></button>';
@@ -509,6 +525,10 @@ function renderMenu() {
 }
 function pick(id) {
   const m = G.menu; if (!m) return; const a = m.a;
+  if(tokyo && (id==='hotels'||id.startsWith('suite-')) && Soc.intimateUnlocked(a.st,G.cfg)){
+    m.hotel=id==='hotels'?null:hotels[Number(id.slice(6))];
+    m.sub=m.hotel?'intimate':'hotels';m.log='';renderMenu();$('menu').scrollTop=0;return;
+  }
   if(id.startsWith('rel-'))return relationshipPick(a,id);
   m.notice='';
   if (id.startsWith('buzz'))return talkChoice(a,Number(id.slice(-1)));
@@ -518,8 +538,8 @@ function pick(id) {
     m.sub=id==='__intimate'&&Love.atRisk(love(),a.id).length?'warning':'intimate';
     m.log='';renderMenu();$('menu').scrollTop=0;return;
   }
-  if (id === '__back') { m.sub = 'main'; renderMenu();$('menu').scrollTop=0;return; }
-  if (m.sub === 'intimate') { const it = G.cfg.intimate.find(x => x.id === id); if (it && !intimateWhy(it, a)) { closeMenu(); startPair(a, it); } return; }
+  if (id === '__back') { m.hotel=null; m.sub = 'main'; renderMenu();$('menu').scrollTop=0;return; }
+  if (m.sub === 'intimate') { const it = G.cfg.intimate.find(x => x.id === id); if (it && !intimateWhy(it, a)) { closeMenu(); startPair(a,it,false,0,null,m.hotel); } return; }
   const act = G.cfg.social.find(x => x.id === id); if (!act) return;
   const r = Soc.runAction(act, a.st, G.save, a.npc.personality, G.cfg, G.save.gameTime, rng, a.name, LUCK);
   if (!r.ok) { m.log = 'Not available: ' + r.blocked; m.logCls = 'bad'; return renderMenu(); }
@@ -558,7 +578,21 @@ document.body.append(miniControls);
 function cleanView(hidden) {
   document.body.classList.toggle('clean-view', hidden);
 }
-function startPair(npc, it, swap=false, variant=0, view=null) {
+let stay=null;
+function checkIn(npc,hotel){
+  stay={hotel,returnTo:[G.player,npc].map(a=>({a,x:a.x,z:a.z,h:a.heading}))};
+  world.hotel(hotel);
+  for(const [i,a] of [G.player,npc].entries()){
+    a.setPos(120,i ? .35 : -.35);a.ch.springs?.reset();
+  }
+  G.cam.t.set(120,1,0);G.cam.cur=undefined;hide('tags');
+}
+function checkOut(){
+  world.hotel(null);
+  for(const {a,x,z,h} of stay.returnTo){a.heading=h;a.setPos(x,z);a.ch.springs?.reset()}
+  G.cam.t.set(G.player.x,1.35,G.player.z);G.cam.cur=undefined;stay=null;show('tags');
+}
+function startPair(npc, it, swap=false, variant=0, view=null,hotel=null) {
   const keys=it.variants?.[variant];
   const seqA=keys?[keys[swap?1:0]]:it.A,seqB=keys?[keys[swap?0:1]]:it.B;
   // Resolve both performances before changing either character's position.
@@ -567,6 +601,7 @@ function startPair(npc, it, swap=false, variant=0, view=null) {
   const P = G.player, off = swap ? {...it.offset,forward:-it.offset.forward} : it.offset || { forward: 0.8, right: 0, yawDeg: 180 };
   // Keep one stage even when a negative offset puts B behind A.
   const entering=!view;
+  if(entering && tokyo && hotel)checkIn(npc,hotel);
   view ??= { x:(P.x+npc.x)/2, z:(P.z+npc.z)/2, heading:Math.atan2(npc.x-P.x,npc.z-P.z), lift:0, free:null };
   const h=view.heading, sin=Math.sin(h), cos=Math.cos(h);
   const dx=(sin*off.forward-cos*(off.right??0))/2;
@@ -577,12 +612,12 @@ function startPair(npc, it, swap=false, variant=0, view=null) {
   const pa = P.ch.play(seqA, { loop: variant!==1, fade: 0.35, restart: true }), pb = npc.ch.play(seqB, { loop: variant!==1, fade: 0.35, restart: true });
   if (it.faceA) P.ch.setExpression(it.faceA, 600); if (it.faceB) npc.ch.setExpression(it.faceB, 600);
   P.anim = npc.anim = { until: 1e9 }; G.pair = { view, npc, it, swap,variant,clipA: pa, clipB: pb, t0: G.clock };
-  if(entering && pa && pb){
+  if(entering && !stay && pa && pb){
     const hurt=Love.encounter(love(),npc.id);
     if(hurt.length)toast(partnerNames(hurt)+' · Hurt · −25 charm · −30 mood');
     persist();
   }
-  $('pairbar').innerHTML = '<b>' + it.icon + ' ' + it.label + '</b> with ' + npc.name + '<small>Drag to orbit · Pinch to zoom · Two fingers to lift</small>';
+  $('pairbar').innerHTML = (stay?'🔒 '+stay.hotel.name+' · Private<br>':'')+'<b>' + it.icon + ' ' + it.label + '</b> with ' + npc.name + '<small>Drag to orbit · Pinch to zoom · Two fingers to lift</small>';
   const controls = document.createElement('div'); controls.className = 'pair-controls';
   for (const [label,fn] of [['Previous',()=>cyclePair(-1)],['Stop',()=>stopPair()],['Next',()=>cyclePair(1)],['Hide',()=>cleanView(true)],['Free Cam',()=>toggleCamera(view)]]) {
     const b = document.createElement('button'); b.textContent = label; b.onclick = fn; controls.append(b);
@@ -645,6 +680,7 @@ function cyclePair(direction) {
 }
 function stopPair(reward = true) {
   releaseDuet(G.pair); removePairProp(); const p = G.pair; if (!p) return; for (const a of [G.player, p.npc]) { a.lock = null; a.anim = null; a.ch.setExpression('neutral', 0.01); } p.npc.timer = 2; p.npc.state = 'idle'; G.pair = null; hide('pairbar');
+  if(reward && stay)checkOut();
   if (reward) cleanView(false);
   if (reward) p.npc.st.mood = Math.min(100, p.npc.st.mood + 6); persist();
 }
@@ -699,7 +735,7 @@ function stepFixed(h) {
     } else { P.drive(0, 0, 0, h); if (G.menu) P.turnTo(G.menu.a.x, G.menu.a.z, h); }
     P.locomotion();
   }
-  if(!document.hidden)Love.tick(love(),G.npcs,h,G.menu?.a.id??G.pair?.npc.id);
+  if(!stay&&!document.hidden)Love.tick(love(),G.npcs,h,G.menu?.a.id??G.pair?.npc.id);
   if(G.clock>=nextCheck){nextCheck=G.clock+.5;islandTick()}
   const story=gossipBook().event;
   // NPCs
@@ -790,6 +826,7 @@ function updateCamera(dt) {
     if(f) {
       const step=dt*1.8, held=k=>Number(G.keys.has(k));
       translateFree(f,step*(held('KeyD')-held('KeyA')),0,step*(held('KeyW')-held('KeyS')));
+      if(stay){f.pos.x=THREE.MathUtils.clamp(f.pos.x,114.3,125.7);f.pos.z=THREE.MathUtils.clamp(f.pos.z,-5.7,5.7);f.pos.y=Math.min(f.pos.y,4.5)}
       f.pos.y=Math.max(f.pos.y,groundY(f.pos.x,f.pos.z)+.12,world.WATER_Y+.12);
       const cp=Math.cos(f.pitch);
       freeAim.set(Math.sin(f.yaw)*cp,Math.sin(f.pitch),Math.cos(f.yaw)*cp).multiplyScalar(-f.focus).add(f.pos);
@@ -809,10 +846,10 @@ function updateCamera(dt) {
   _o.set(tx, ty, tz); _ray.set(_o, _dir); _ray.far = want + 0.3; const hit = _ray.intersectObjects(world.occluders, false)[0];
   let allowed = hit ? Math.max(0.9, hit.distance - 0.35) : want;
   c.cur = c.cur === undefined ? allowed : (allowed < c.cur ? allowed : c.cur + (allowed - c.cur) * (1 - Math.exp(-4 * dt)));   // snap in, ease out
-  const dist = c.cur;
+  const dist = stay?Math.min(c.cur,4.6):c.cur;
   const px = tx + _dir.x * dist, pz = tz + _dir.z * dist; let py = ty + _dir.y * dist;
   const floor = Math.max(groundY(px, pz) + (G.pair ? .12 : .35), world.WATER_Y + (G.pair ? .12 : .25)); if (py < floor) py = floor;
-  camera.position.set(px, py, pz); camera.lookAt(c.t); G.camHit = !!hit;
+  camera.position.set(px, stay?Math.min(py,4.5):py, pz); camera.lookAt(c.t); G.camHit = !!hit;
 }
 function idleCam() { G.idle = true; }
 
@@ -835,7 +872,7 @@ function frame(now) {
   // shell spin + prompt
   for (const m of world.shells) if (m.visible) m.rotation.y += dt * 1.5;
   const t = G.menu || G.pair || G.paused ? null : nearest(), pr = $('prompt');
-  if (t) { pr.innerHTML = (TC.visible ? '' : '<kbd>E</kbd> ') + (t.kind === 'npc' ? 'Talk to ' + t.a.name : 'Pick up shell'); show('prompt'); } else hide('prompt');
+  if (t) { pr.innerHTML = (TC.visible ? '' : '<kbd>E</kbd> ') + (t.kind === 'npc' ? 'Talk to ' + t.a.name : (tokyo?'Pick up gem':'Pick up shell')); show('prompt'); } else hide('prompt');
   updatePairProp(); updateTags(); pipe.setDof(!!(G.menu || G.pair), G.pair?.view.free ? freeAim : G.cam.t); pipe.render(dt);
   if (G.running && Math.floor(G.save.gameTime) % 5 === 0 && !G.saved5) { G.saved5 = true; persist(); } else if (Math.floor(G.save.gameTime) % 5 !== 0) G.saved5 = false;
 }
@@ -844,7 +881,7 @@ function frame(now) {
 window.__game = {
   state: () => ({ running: G.running, paused: G.paused, player: G.player && { id: G.player.id, x: +G.player.x.toFixed(2), z: +G.player.z.toFixed(2), heading: +G.player.heading.toFixed(2), speed: +G.player.speed.toFixed(2), clip: G.player.ch.curName },
     npcs: G.npcs.map(a => ({ id: a.id, name: a.name, x: +a.x.toFixed(2), z: +a.z.toFixed(2), charm: a.st.charm, mood: Math.round(a.st.mood), clip: a.ch.curName, lock: !!a.lock })),
-    menu: G.menu ? G.menu.a.id : null, cam: { x: +camera.position.x.toFixed(2), y: +camera.position.y.toFixed(2), z: +camera.position.z.toFixed(2), dist: +(G.cam.cur ?? 0).toFixed(2), want: G.cam.dist, hit: !!G.camHit }, pair: G.pair ? G.pair.it.id : null, gifts: G.save.gifts, fps: +G.fps.toFixed(1), gameTime: +G.save.gameTime.toFixed(1), quality: qm.info(), touchUI: TC.visible, passport: passportView(G.save, G.npcs.length, world.shells.length) }),
+    privateRoom: stay?.hotel.name??null, menu: G.menu ? G.menu.a.id : null, cam: { x: +camera.position.x.toFixed(2), y: +camera.position.y.toFixed(2), z: +camera.position.z.toFixed(2), dist: +(G.cam.cur ?? 0).toFixed(2), want: G.cam.dist, hit: !!G.camHit }, pair: G.pair ? G.pair.it.id : null, gifts: G.save.gifts, fps: +G.fps.toFixed(1), gameTime: +G.save.gameTime.toFixed(1), quality: qm.info(), touchUI: TC.visible, passport: passportView(G.save, G.npcs.length, world.shells.length) }),
   quality: () => qm.info(),
   jiggle: () => { const s = G.player?.ch.springs; if (!s) return null; return { n: s.springs.length, strength: s.strength, bones: s.springs.map(b => ({ n: b.bone.name, swing: +b.maxSwing.toFixed(2), dev: +(b.bone.quaternion.angleTo(b.restQ) * 57.2958).toFixed(2) })) }; },
   resetSwing: () => { for (const b of G.player?.ch.springs?.springs || []) b.maxSwing = 0; },
