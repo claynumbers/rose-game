@@ -84,3 +84,14 @@ body.touchui #select .card span{display:none}
 body.touchui #select .card{min-height:52px;display:grid;place-items:center;touch-action:manipulation}
 body.touchui #select h1{font-size:19px}
 body.touchui #select .panel{touch-action:pan-y}
+
+#buzz{width:fit-content;max-width:90vw;background:#271a32ed;color:#ffdcea;border-left:3px solid #ff78ad;border-radius:9px;padding:6px 10px;font-size:13px}
+#buzz:empty{display:none}
+.whisper{background:#39233d;border:1px solid #a76891;border-radius:14px;padding:10px;margin-bottom:8px}
+.whisper strong,#island-diary summary{color:#ffa3ce}
+.whisper p{margin:6px 0 10px;font-size:15px}
+#menu .whisper button{min-height:44px;background:#583052;color:white;white-space:normal}
+.recalled{font-size:13px;color:#f4cae3;margin:6px 0}
+#island-diary{text-align:left;max-height:32dvh;overflow:auto;font-size:13px;margin:10px 0}
+#island-diary summary{cursor:pointer;padding:9px}
+#island-diary div{padding:6px 10px;border-top:1px solid #ffffff18}

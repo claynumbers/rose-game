@@ -1,3 +1,4 @@
+import * as Talk from './talk.js';
 import * as THREE from 'three';
 import { buildWorld, groundY, BOUNDS } from './world.js';
 import { Loaders, loadCharacter, setClothLevel } from './character.js';
@@ -180,6 +181,15 @@ const ptrUp = e => { ptrs.delete(e.pointerId); }; renderer.domElement.addEventLi
 renderer.domElement.addEventListener('wheel', e => { G.cam.dist = THREE.MathUtils.clamp(G.cam.dist + e.deltaY * 0.003, 1.4, 9); e.preventDefault(); }, { passive: false });
 function togglePause(force) {
   $('outing-info').textContent = [$('passport-title'),$('passport-stamps'),$('passport-goals')].map(e=>e.textContent).join(' · ');
+  const diary=gossipBook();
+  const ties=Object.entries(diary.edges).map(([pair,state])=>pair.split('|').map(residentName).join(' & ')+' · '+({friends:'friends',rivals:'rivals',dating:'dating',split:'broken up',reunited:'made up'})[state]);
+  const journal=$('island-diary')||document.createElement('details');
+  journal.id='island-diary';journal.open=false;
+  journal.innerHTML='<summary>Everybody Talks · Island diary</summary>';
+  for(const text of [...diary.history,...ties]){
+    const row=document.createElement('div');row.textContent=text;journal.appendChild(row);
+  }
+  $('outing-info').after(journal);
   G.paused = force ?? !G.paused; G.paused ? show('pause') : hide('pause'); G.keys.clear();
   $('pause').querySelector('[data-act=jiggle]').textContent = 'Jiggle: ' + G.bodyMode;
 }
@@ -232,7 +242,7 @@ function interact() {
   else openMenu(t.a);
 }
 function openMenu(a) {
-  hide('emotes'); G.menu = { a, sub: 'main', log: '', logCls: '' }; a.st.met = true; G.keys.clear(); a.hold = true; passportEvent({ type: 'meet', npc: a.id }); renderMenu();
+  hide('emotes'); $('menu').scrollTop=0; G.menu = { a, sub: 'main', log: '', logCls: '' }; a.st.met = true; G.keys.clear(); a.hold = true; passportEvent({ type: 'meet', npc: a.id }); renderMenu(); $('menu').scrollTop=0;
 }
 function closeMenu() { if (!G.menu) return; G.menu.a.hold = false; G.menu = null; hide('menu'); }
 // A secret party passed around the island. Each traveler keeps a separate guest list.
@@ -249,6 +259,79 @@ const invites = {
  sam:['First dance is mine. Who is coming with me?', 'Everybody at once','One brave volunteer'],
  fiona:['I have been rehearsing my entrance for an hour. Give me a cue.', 'Wait for the applause','Make an entrance in silence']
 };
+const buzz = document.createElement('div');
+buzz.id='buzz'; $('invitation').after(buzz);
+const gossipBook=()=>Talk.book(G.save,G.player.id);
+const residentName=id=>G.npcs.find(n=>n.id===id)?.name || 'Someone';
+const distanceTo=a=>Math.hypot(a.x-G.player.x,a.z-G.player.z);
+let nextCheck=0;
+function islandTick(){
+ if(G.menu||G.pair||G.npcs.length<4)return;
+ const b=gossipBook(),now=G.save.gameTime;
+ const previous=b.event, old=b.news;
+ const ids=G.npcs.slice().sort((a,c)=>distanceTo(a)-distanceTo(c)).map(a=>a.id);
+ Talk.tick(b,ids,now);
+ if(!previous && b.event)toast(residentName(b.event.to)+' · “Hey! Got a minute?”');
+ if(old!==b.news){
+   const {a,c,state}=b.news;
+   const x=G.npcs.find(n=>n.id===a),y=G.npcs.find(n=>n.id===c);
+   const friendly=!['split','rivals'].includes(state);
+   for(const n of [x,y]){
+     n.st.mood=Math.max(-100,Math.min(100,n.st.mood+(friendly?5:-5)));
+   }
+   if(!x.anim && !x.lock){
+     x.target=friendly?[y.x+1,y.z]:[...x.home];x.state='walk';x.stuck=0;
+   }
+ }
+ if(previous!==b.event||old!==b.news)persist();
+}
+function updateBuzz(){
+ buzz.hidden=!G.player||!!G.pair||!!G.menu;
+ if(buzz.hidden)return;
+ const b=gossipBook(),e=b.event,a=G.npcs.find(n=>n.id===e?.to);
+ if(!a){buzz.textContent='';return}
+ const angle=Math.atan2(a.x-G.player.x,a.z-G.player.z)-G.cam.yaw-Math.PI;
+ const arrow=['↑','↖','←','↙','↓','↘','→','↗'][(Math.round(angle*4/Math.PI)%8+8)%8];
+ buzz.textContent='💬 '+Talk.headline(b,residentName)+' '+arrow+' '+Math.round(distanceTo(a))+'m';
+}
+function talkMenu(a){
+ const b=gossipBook();
+ const memory=b.memory[a.id];
+ let html=memory?'<div class="recalled">“'+memory+'”</div>':'';
+ if(b.event?.to!==a.id)return html;
+ const [line,...choices]=Talk.question(b,residentName);
+ return '<div class="whisper"><strong>Everybody Talks</strong><p>'+line+'</p>'+
+ choices.map((label,i)=>'<button class="mbtn" data-act="buzz'+(i+1)+'">'+label+'</button>').join('')+'</div>'+html;
+}
+function houseParty(guests){
+ closeMenu();stopEmote();
+ const crowd=[G.player,...G.npcs.filter(n=>guests.includes(n.id))];
+ crowd.forEach((a,i)=>{
+   const angle=2*Math.PI*i/crowd.length;
+   const [x,z]=world.collide(-22+1.55*Math.sin(angle),-5+1.55*Math.cos(angle),a.radius);
+   a.heading=angle+Math.PI;a.setPos(x,z);a.ch.place(x,z,a.heading);a.sync();
+   a.state='idle';a.timer=15;
+   const dance=emoteList(a.ch)[0];
+   if(dance){a.ch.play(dance.clip,{loop:true,fade:.3,restart:true});a.anim={until:G.clock+13}}
+ });
+ G.cam.t.set(G.player.x,1.4,G.player.z);
+ toast('House party · Last dance +2 gifts');
+}
+function talkChoice(a,index){
+ const b=gossipBook();if(b.event?.to!==a.id)return;
+ const result=Talk.answer(b,index,G.save.gameTime,residentName);
+ if(!result)return;
+ a.st.charm=Math.max(0,Math.min(100,a.st.charm+result.delta));
+ G.save.gifts+=result.gifts;
+ persist();
+ if(result.party)houseParty(result.guests);
+ else {
+   if(result.delta)toast((result.delta>0?'+':'')+result.delta+' charm · '+a.name);
+   renderMenu();$('menu').scrollTop=0;
+ }
+ updateHud();
+}
+
 function guestList(){
  const book = G.save.parties ??= {};
  return book[G.player.id] ??= {votes:{}, nights:0, last:''};
@@ -258,6 +341,7 @@ function nextGuest(){
  return G.npcs.slice(b.nights%G.npcs.length).concat(G.npcs.slice(0,b.nights%G.npcs.length)).find(n=>invites[n.id] && !b.votes[n.id]);
 }
 function partyHud(){
+ updateBuzz();
  if(!G.player || !G.npcs.length) return;
  const b=guestList(), a=nextGuest(), count=Object.keys(b.votes).length;
  const target=a || G.npcs.find(n=>n.id===b.last);
@@ -306,7 +390,7 @@ function renderMenu() {
     '<div class="bar"><i style="width:' + st.charm + '%"></i><span class="thr" style="left:' + cfg.intimateThreshold + '%"></span></div><div style="height:8px"></div>';
   let n = 0;
   if (m.sub === 'main') {
-    h += partyMenu(a);
+    h += talkMenu(a) + partyMenu(a);
     for (const act of cfg.social) {
       const why = Soc.blockReason(act, st, G.save, G.save.gameTime), ch = Math.round(Soc.chanceOf(act, st, a.npc.personality, cfg) * 100); n++;
       h += '<button class="mbtn" data-n="' + n + '" data-act="' + act.id + '"' + (why ? ' disabled' : '') + '><span><span class="n">' + n + '</span>' + act.icon + ' ' + act.label + '</span><small>' + (why ? why : ch + '%') + (act.cost ? ' · 🎁' + G.save.gifts : '') + '</small></button>';
@@ -325,6 +409,7 @@ function renderMenu() {
 }
 function pick(id) {
   const m = G.menu; if (!m) return; const a = m.a;
+  if (id.startsWith('buzz'))return talkChoice(a,Number(id.slice(-1)));
   if (['vote1','vote2','party'].includes(id)) return partyPick(a,id);
   if (id === '__leave') return closeMenu();
   if (id === '__intimate') { m.sub = 'intimate'; m.log = ''; return renderMenu(); }
@@ -334,6 +419,7 @@ function pick(id) {
   const r = Soc.runAction(act, a.st, G.save, a.npc.personality, G.cfg, G.save.gameTime, rng, a.name, LUCK);
   if (!r.ok) { m.log = 'Not available: ' + r.blocked; m.logCls = 'bad'; return renderMenu(); }
   m.log = r.text + ' <b>(' + (r.dCharm >= 0 ? '+' : '') + r.dCharm + ' charm)</b>' + (r.win ? '' : ' <i>Failed (' + Math.round(r.chance * 100) + '% chance)</i>') + (r.crossed ? '<br>💖 <b>Intimate options unlocked!</b>' : ''); m.logCls = r.win ? 'ok' : 'bad';
+  if(id==='flirt' && r.win){Talk.flirt(gossipBook(),a.id,G.save.gameTime);persist()}
   a.lastResult = { id, win: r.win, dCharm: r.dCharm };
   a.playOnce(act.anim?.B || ['agree'], r.win ? (act.id === 'flirt' ? 'smirk' : 'smile') : 'neutral'); G.player.playOnce(act.anim?.A || ['agree'], r.win ? 'smile' : 'neutral');
   passportEvent({ type: 'social', npc: a.id, action: id, win: r.win }); renderMenu();
@@ -443,11 +529,21 @@ function stepFixed(h) {
     } else { P.drive(0, 0, 0, h); if (G.menu) P.turnTo(G.menu.a.x, G.menu.a.z, h); }
     P.locomotion();
   }
+  if(G.clock>=nextCheck){nextCheck=G.clock+.5;islandTick()}
+  const story=gossipBook().event;
   // NPCs
   for (const a of G.npcs) {
     Soc.tickNpc(a.st, a.npc.baseMood || 0, h);
     if (a.lock) { lockStep(a, h); continue; }
     if (G.menu && G.menu.a === a) { a.drive(0, 0, 0, h); a.turnTo(P.x, P.z, h); a.locomotion(); continue; }
+    if(!G.menu&&!G.pair&&story?.to===a.id&&!a.anim){
+      const d=distanceTo(a);
+      if(d<1.85 || (G.save.gameTime-story.at<16 && d<18)){
+        a.drive(P.x-a.x,P.z-a.z,d<1.85?0:1.55,h);
+        if(d<1.85)a.turnTo(P.x,P.z,h);
+        a.locomotion();continue;
+      }
+    }
     if (a.state === 'idle') { a.drive(0, 0, 0, h); a.timer -= h; if (a.timer <= 0) { const an = Math.random() * 6.28, r = 1.5 + Math.random() * a.npc.radius, tx = a.home[0] + Math.sin(an) * r, tz = a.home[1] + Math.cos(an) * r; if (!world.blocked(tx, tz, 0.4) && groundY(tx, tz) > -0.15) { a.target = [tx, tz]; a.state = 'walk'; a.stuck = 0; } else a.timer = 0.3; } }
     else { const dx = a.target[0] - a.x, dz = a.target[1] - a.z, d = Math.hypot(dx, dz); a.drive(dx, dz, 1.15, h); a.stuck += a.speed < 0.2 ? h : -a.stuck; if (d < 0.35 || a.stuck > 1.2) { a.state = 'idle'; a.timer = 2 + Math.random() * 5; } }
     a.locomotion();
