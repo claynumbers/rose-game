@@ -12,14 +12,22 @@ for name,new in [('Xbot','movement'),('Michelle','samba')]:
     for key in ['meshes','materials','images','textures','samplers','extensions','extensionsRequired','extensionsUsed']:
         g.pop(key,None)
     for skin in g['skins']: skin.pop('inverseBindMatrices',None)
-    fallback=0; acc=[]; views=[]; out=bytearray(); mapping={}
+    fallback=0; acc=[]; views=[]; out=bytearray(); mapping={}; byview={}
     for a in g['animations']:
         for s in a['samplers']:
             for k in ['input','output']:
                 i=s[k]
                 if i not in mapping:
                     item=dict(g['accessors'][i])
-                    view=dict(g['bufferViews'][item['bufferView']])
+                    vi=item['bufferView']
+                    if vi in byview:
+                        item['bufferView']=byview[vi]
+                        mapping[i]=len(acc)
+                        acc.append(item)
+                        s[k]=mapping[i]
+                        continue
+                    byview[vi]=len(views)
+                    view=json.loads(json.dumps(g['bufferViews'][vi]))
                     ext=view.get('extensions',{}).get('EXT_meshopt_compression')
                     part=ext or view
                     assert part['buffer']==0,view
