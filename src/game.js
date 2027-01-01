@@ -62,6 +62,7 @@ function showSelect() {
     el.onclick = () => { selected = d.id; startGame(d.id); };
     cards.appendChild(el);
   }
+  $('select').querySelector('h1').textContent = 'Choose your character · ' + cards.childElementCount;
   show('select');
 }
 // drop / pick your own character file

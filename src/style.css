@@ -79,3 +79,8 @@ body.touchui #toast{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) +
 #menu .story{background:#49304a;border-color:#ffcf85;color:#ffe2a5}
 #menu .story-copy{padding:8px 0;font-size:14px}
 @media(max-height:500px){#invitation{max-width:45vw;font-size:12px}}
+
+body.touchui #select .card span{display:none}
+body.touchui #select .card{min-height:52px;display:grid;place-items:center;touch-action:manipulation}
+body.touchui #select h1{font-size:19px}
+body.touchui #select .panel{touch-action:pan-y}

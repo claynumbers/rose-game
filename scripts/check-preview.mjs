@@ -71,3 +71,5 @@ for(const c of roster.characters.filter(c=>['max','olivia','sam','kira'].include
  if(!springs.springs.every(s=>s.maxSwing>0&&Number.isFinite(s.maxSwing)))throw Error('spring '+c.id);
  console.log('Rig check passed',c.id);
 }
+
+await import('./check-picker.mjs');

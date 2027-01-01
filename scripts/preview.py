@@ -58,3 +58,21 @@ for p in root.rglob('*'):
     s=re.sub(r'''(["'`(])/(assets|animations|basis|characters|data|env|models)/''',r'\1/preview/\2/',s)
     p.write_text(s.replace('rosegame.save.v1','rosegame.preview.save.v1').replace('rosegame.age18','rosegame.preview.age18'))
 assert len(json.loads((root/'characters/roster.json').read_text())['characters'])==10
+
+# Cache each deployed roster and updated GLB by content.
+from hashlib import sha256
+manifest=root/'characters/roster.json'
+roster=json.loads(manifest.read_text())
+for c in roster['characters']:
+    if c['id'] in ('max','olivia','sam','kira'):
+        model=root/c['model'].removeprefix('/preview/')
+        fresh=model.with_name('model-'+sha256(model.read_bytes()).hexdigest()[:12]+'.glb')
+        model.rename(fresh)
+        c['model']='/preview/'+fresh.relative_to(root).as_posix()
+manifest.write_text(json.dumps(roster))
+version='roster-'+sha256(manifest.read_bytes()).hexdigest()[:12]+'.json'
+manifest.with_name(version).write_bytes(manifest.read_bytes())
+for js in (root/'assets').glob('*.js'):
+    code=js.read_text()
+    if '/preview/characters/roster.json' in code:
+        js.write_text(code.replace('/preview/characters/roster.json','/preview/characters/'+version))
