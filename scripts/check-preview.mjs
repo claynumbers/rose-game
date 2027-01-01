@@ -68,6 +68,12 @@ for(const c of roster.characters.filter(c=>['max','olivia','sam','kira','taylor'
      root.updateMatrixWorld(true);
      root.traverse(m=>{
       if(!m.isSkinnedMesh)return;
+      // Capture a reproducible pose for offline shoulder comparisons.
+      if(i===40 && (name==='idle'||name==='run')){
+        m.skeleton.update();
+        const matrices=m.skeleton.boneMatrices;
+        console.log('POSEX',c.id,name,Buffer.from(matrices.buffer,matrices.byteOffset,matrices.byteLength).toString('base64'));
+      }
       const pos=m.geometry.attributes.position,ix=m.geometry.index.array;
       const v=new Vector3(),points=new Float32Array(pos.count*3);
       let low=Infinity,high=-Infinity,maxEdge=0;
