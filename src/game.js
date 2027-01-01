@@ -22,12 +22,11 @@ const device = detectDevice(null);
 let world = null, pipe = null, clothFn = null;   // clothFn: set once the actor list exists; pushes the tier's cloth level (preset.cloth) to every actor
 const qm = new QualityManager({ device, store: qstore, forced: forcedQ, apply: (tier, pr, res) => { if (world) world.setQuality(pr); if (pipe) pipe.setPreset(pr, res); clothFn?.(pr.cloth ?? 1); qualityLabel(); } });
 const renderer = new THREE.WebGLRenderer({ antialias: qm.tier === 'low', powerPreference: 'high-performance', stencil: false });
-renderer.setSize(innerWidth, innerHeight);
+renderer.setSize(innerWidth, innerHeight, false);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 $('app').appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.12, 3000);
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 world = buildWorld(scene, renderer, { preset: qm.preset });
 pipe = createPipeline(renderer, scene, camera);
 qm.set(false);
@@ -140,7 +139,7 @@ function updateTags() {
     const el = a.tagEl; if (!el) continue; const d = Math.hypot(a.x - G.player.x, a.z - G.player.z);
     _v.set(a.x, groundY(a.x, a.z) + a.ch.height + 0.3, a.z).project(camera);
     if (d > 16 || _v.z > 1 || !G.running) { el.style.display = 'none'; continue; }
-    el.style.display = ''; el.style.left = (_v.x * 0.5 + 0.5) * innerWidth + 'px'; el.style.top = (-_v.y * 0.5 + 0.5) * innerHeight + 'px'; el.style.opacity = d > 11 ? 1 - (d - 11) / 5 : 1;
+    el.style.display = ''; el.style.left = (_v.x * 0.5 + 0.5) * renderer.domElement.clientWidth + 'px'; el.style.top = (-_v.y * 0.5 + 0.5) * renderer.domElement.clientHeight + 'px'; el.style.opacity = d > 11 ? 1 - (d - 11) / 5 : 1;
     const mi = Soc.moodInfo(G.cfg, a.st.mood), unlocked = Soc.intimateUnlocked(a.st, G.cfg);
     el.querySelector('.nm').textContent = (unlocked ? '💖 ' : '') + a.name + ' ' + mi.icon; el.querySelector('i').style.width = a.st.charm + '%';
   }
@@ -175,6 +174,7 @@ renderer.domElement.addEventListener('pointermove', e => { const p = ptrs.get(e.
 const ptrUp = e => { ptrs.delete(e.pointerId); }; renderer.domElement.addEventListener('pointerup', ptrUp); renderer.domElement.addEventListener('pointercancel', ptrUp);
 renderer.domElement.addEventListener('wheel', e => { G.cam.dist = THREE.MathUtils.clamp(G.cam.dist + e.deltaY * 0.003, 1.4, 9); e.preventDefault(); }, { passive: false });
 function togglePause(force) {
+  $('outing-info').textContent = [$('passport-title'),$('passport-stamps'),$('passport-goals')].map(e=>e.textContent).join(' · ');
   G.paused = force ?? !G.paused; G.paused ? show('pause') : hide('pause'); G.keys.clear();
   $('pause').querySelector('[data-act=jiggle]').textContent = 'Jiggle: ' + (G.jiggleOn ? 'on' : 'off');
 }
@@ -191,6 +191,7 @@ function setJiggle(on) { G.jiggleOn = on; for (const a of G.actors) if (a.ch.spr
 // ---------- toast / hud ----------
 let toastT = 0; function toast(t) { const el = $('toast'); el.textContent = t; show('toast'); toastT = 2.4; }
 function updateHud() {
+  partyHud();
   $('hud-gifts').textContent = '🎁 ' + G.save.gifts;
   $('hud-shells').textContent = '🐚 ' + G.save.shells.length + '/' + world.shells.length;
   const p = passportView(G.save, G.npcs.length, world.shells.length);
@@ -225,6 +226,65 @@ function openMenu(a) {
   hide('emotes'); G.menu = { a, sub: 'main', log: '', logCls: '' }; a.st.met = true; G.keys.clear(); a.hold = true; passportEvent({ type: 'meet', npc: a.id }); renderMenu();
 }
 function closeMenu() { if (!G.menu) return; G.menu.a.hold = false; G.menu = null; hide('menu'); }
+// A secret party passed around the island. Each traveler keeps a separate guest list.
+const invites = {
+ rose:['I have a key to the beach club. It opens absolutely nothing. Should we throw a party anyway?', 'Start a rumor','Send handwritten invites'],
+ nia:['I told everyone I was bringing a date. I bought one at the grocery store. How do I open the show?', 'Tell that joke','Give a dramatic toast'],
+ bianca:['We have one disposable camera and one shot left. Who gets it?', 'The whole crew','The person behind the camera'],
+ chloe:['I found a bottle with a blank note inside. What should I write?', 'Meet us here next summer','We were happy here'],
+ elena:['Nobody wants to be the first one dancing. What if we make it a rule?', 'Everybody starts together','Worst dancer goes first'],
+ fiona:['I have been rehearsing my entrance for an hour. Give me a cue.', 'Wait for the applause','Make an entrance in silence']
+};
+function guestList(){
+ const book = G.save.parties ??= {};
+ return book[G.player.id] ??= {votes:{}, nights:0, last:''};
+}
+function nextGuest(){
+ const b=guestList();
+ return G.npcs.slice(b.nights%G.npcs.length).concat(G.npcs.slice(0,b.nights%G.npcs.length)).find(n=>invites[n.id] && !b.votes[n.id]);
+}
+function partyHud(){
+ if(!G.player || !G.npcs.length) return;
+ const b=guestList(), a=nextGuest(), count=Object.keys(b.votes).length;
+ const target=a || G.npcs.find(n=>n.id===b.last);
+ if(!target)return;
+ const dx=target.x-G.player.x,dz=target.z-G.player.z;
+ const angle=Math.atan2(dx,dz)-G.cam.yaw-Math.PI;
+ const arrow=['↑','↖','←','↙','↓','↘','→','↗'][(Math.round(angle*4/Math.PI)%8+8)%8];
+ const msg=(a?'Secret party · '+count+'/'+G.npcs.length+' · Find ':'Start the party with ')+target.name+' '+arrow+' '+Math.round(Math.hypot(dx,dz))+'m';
+ if($('invitation').textContent!==msg)$('invitation').textContent=msg;
+}
+function partyMenu(a){
+ const b=guestList(), q=invites[a.id];
+ if(!q)return '';
+ if(nextGuest()===a) return '<div class="story-copy">'+q[0]+'</div>'+[1,2].map(i=>'<button class="mbtn story" data-act="vote'+i+'">'+q[i]+'</button>').join('');
+ if(!nextGuest() && b.last===a.id)return '<button class="mbtn story" data-act="party">Start the dance party</button>';
+ return b.votes[a.id]?'<div class="story-copy">Party plan · '+q[b.votes[a.id]]+'</div>':'';
+}
+function partyPick(a,id){
+ const b=guestList();
+ if(id==='party' && !nextGuest() && b.last===a.id){
+   const wild=Object.values(b.votes).filter(v=>v===1).length>G.npcs.length/2;
+   b.nights++; b.votes={}; b.last=''; persist(); closeMenu(); stopEmote();
+   const center=G.player;
+   G.npcs.forEach((n,i)=>{
+     const t=2*Math.PI*i/G.npcs.length;
+     const [x,z]=world.collide(center.x+2*Math.sin(t),center.z+2*Math.cos(t),n.radius);
+     n.heading=t+Math.PI; n.setPos(x,z); n.state='idle'; n.timer=14;
+   });
+   for(const n of G.actors){
+     const dances=emoteList(n.ch);
+     if(!dances.length) continue;
+     const e=dances[(b.nights-1+(wild?0:1))%dances.length];
+     n.ch.play(e.clip,{loop:true,fade:0.3,restart:true}); n.anim={until:G.clock+12};
+   }
+   toast((wild?'Beach club':'Moonlight ball')+' · Party '+b.nights); partyHud();return;
+ }
+ if(nextGuest()!==a || !['vote1','vote2'].includes(id))return;
+ b.votes[a.id]=Number(id.slice(-1)); b.last=a.id;
+ G.menu.log=nextGuest()?'You’re in. Find '+nextGuest().name+' next.':'Everyone’s in!';
+ persist();partyHud();renderMenu();
+}
 function renderMenu() {
   const m = G.menu; if (!m) return; const a = m.a, st = a.st, cfg = G.cfg, mi = Soc.moodInfo(cfg, st.mood), unlocked = Soc.intimateUnlocked(st, cfg);
   let h = '<div class="mrow"><h3>' + a.name + '</h3><span title="Mood">' + mi.icon + ' ' + mi.label + '</span></div><div class="blurb">' + (a.npc.personality?.blurb || '') + '</div>' +
@@ -232,6 +292,7 @@ function renderMenu() {
     '<div class="bar"><i style="width:' + st.charm + '%"></i><span class="thr" style="left:' + cfg.intimateThreshold + '%"></span></div><div style="height:8px"></div>';
   let n = 0;
   if (m.sub === 'main') {
+    h += partyMenu(a);
     for (const act of cfg.social) {
       const why = Soc.blockReason(act, st, G.save, G.save.gameTime), ch = Math.round(Soc.chanceOf(act, st, a.npc.personality, cfg) * 100); n++;
       h += '<button class="mbtn" data-n="' + n + '" data-act="' + act.id + '"' + (why ? ' disabled' : '') + '><span><span class="n">' + n + '</span>' + act.icon + ' ' + act.label + '</span><small>' + (why ? why : ch + '%') + (act.cost ? ' · 🎁' + G.save.gifts : '') + '</small></button>';
@@ -250,6 +311,7 @@ function renderMenu() {
 }
 function pick(id) {
   const m = G.menu; if (!m) return; const a = m.a;
+  if (['vote1','vote2','party'].includes(id)) return partyPick(a,id);
   if (id === '__leave') return closeMenu();
   if (id === '__intimate') { m.sub = 'intimate'; m.log = ''; return renderMenu(); }
   if (id === '__back') { m.sub = 'main'; return renderMenu(); }
@@ -411,7 +473,7 @@ function frame(now) {
   qm.tick(Math.min(rawDt, 1), G.running && !G.paused && !document.hidden);   // real frame time, not the clamped sim step
   TC.setPlaying(G.running && !G.paused && !G.menu && !G.pair && $('emotes').classList.contains('hidden'));
   if (!G.running) { camera.position.set(Math.sin(wt * 0.1) * 30, 6, 30 + Math.cos(wt * 0.1) * 10); camera.lookAt(0, 1.5, 0); pipe.setDof(false); world.updateSun(camera.position.clone().setY(0)); pipe.render(dt); return; }
-  fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { G.fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; if (DEBUG) $('hud-fps').textContent = G.fps.toFixed(0) + ' fps'; }
+  fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { partyHud(); G.fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; if (DEBUG) $('hud-fps').textContent = G.fps.toFixed(0) + ' fps'; }
   if (!G.paused) {
     acc += dt; let n = 0; while (acc >= H && n < 20) { stepFixed(H); acc -= H; n++; } if (n === 20) acc = 0;
     for (const a of G.actors) { if (!a.ch.springs) a.ch.frameStep(dt); }

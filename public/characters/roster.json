@@ -232,179 +232,6 @@
       "gender": "female"
     },
     {
-      "id": "michelle",
-      "name": "Michelle",
-      "playable": true,
-      "adult": true,
-      "blurb": "Stand-in (three.js example model). Locomotion is retargeted from the shared animation library.",
-      "model": "/models/Michelle.glb",
-      "facing": "+Z",
-      "height": 1.7,
-      "animMap": {},
-      "retarget": {
-        "fromLibrary": true
-      },
-      "npc": {
-        "home": [
-          7,
-          3
-        ],
-        "radius": 7,
-        "baseMood": 5,
-        "personality": {
-          "blurb": "Warm and chatty. Likes small talk and gifts.",
-          "bias": {
-            "talk": 0.1,
-            "gift": 0.08,
-            "flirt": -0.05
-          }
-        }
-      },
-      "gender": "female"
-    },
-    {
-      "id": "alex",
-      "name": "Alex",
-      "playable": true,
-      "adult": true,
-      "blurb": "Stand-in (three.js Xbot). Native idle/walk/run plus a few reaction clips.",
-      "model": "/models/Xbot.glb",
-      "facing": "+Z",
-      "height": 1.75,
-      "animMap": {
-        "idle": "idle",
-        "walk": "walk",
-        "run": "run",
-        "agree": "agree",
-        "headshake": "headShake",
-        "sad_pose": "sad_pose",
-        "sneak": "sneak_pose"
-      },
-      "retarget": {
-        "fromLibrary": true
-      },
-      "emotes": [
-        {
-          "label": "Agree",
-          "clip": "agree"
-        },
-        {
-          "label": "Shake head",
-          "clip": "headshake"
-        },
-        {
-          "label": "Sad",
-          "clip": "sad_pose"
-        },
-        {
-          "label": "Sneak",
-          "clip": "sneak"
-        },
-        {
-          "label": "Samba (retargeted)",
-          "clip": "dance_samba"
-        }
-      ],
-      "npc": {
-        "home": [
-          3,
-          -9
-        ],
-        "radius": 6,
-        "baseMood": 0,
-        "personality": {
-          "blurb": "Laid-back. Hard to impress, but a good joke helps.",
-          "bias": {
-            "joke": 0.15,
-            "flirt": -0.1,
-            "compliment": -0.03
-          }
-        }
-      },
-      "gender": "male"
-    },
-    {
-      "id": "marcus",
-      "name": "Marcus",
-      "playable": true,
-      "adult": true,
-      "blurb": "Stand-in (three.js Soldier). Native idle/walk/run.",
-      "model": "/models/Soldier.glb",
-      "facing": "-Z",
-      "height": 1.8,
-      "animMap": {
-        "idle": "Idle",
-        "walk": "Walk",
-        "run": "Run"
-      },
-      "retarget": {
-        "fromLibrary": true
-      },
-      "emotes": [
-        {
-          "label": "Samba (retargeted)",
-          "clip": "dance_samba"
-        }
-      ],
-      "npc": {
-        "home": [
-          -11,
-          6
-        ],
-        "radius": 5,
-        "baseMood": 0,
-        "personality": {
-          "blurb": "Reserved and proud. Respects confidence.",
-          "bias": {
-            "flirt": 0.1,
-            "talk": -0.05,
-            "gift": 0.05
-          }
-        }
-      },
-      "gender": "male"
-    },
-    {
-      "id": "jade",
-      "name": "Jade",
-      "playable": true,
-      "adult": true,
-      "blurb": "Stand-in: the Xbot model with a colour tint, to show that one model file can back several characters.",
-      "model": "/models/Xbot.glb",
-      "facing": "+Z",
-      "height": 1.68,
-      "tint": "#2fb59a",
-      "animMap": {
-        "idle": "idle",
-        "walk": "walk",
-        "run": "run",
-        "agree": "agree",
-        "headshake": "headShake",
-        "sad_pose": "sad_pose",
-        "sneak": "sneak_pose"
-      },
-      "retarget": {
-        "fromLibrary": true
-      },
-      "npc": {
-        "home": [
-          12,
-          -3
-        ],
-        "radius": 6,
-        "baseMood": 10,
-        "personality": {
-          "blurb": "Sporty and cheerful. Loves the beach.",
-          "bias": {
-            "gift": 0.1,
-            "talk": 0.05,
-            "compliment": 0.05
-          }
-        }
-      },
-      "gender": "female"
-    },
-    {
       "id": "nia",
       "name": "Nia",
       "playable": true,
@@ -1154,7 +981,7 @@
           "metalness": 0.35,
           "sheen": 0.1,
           "sheenRoughness": 0.4,
-          "envMapIntensity": 1.0
+          "envMapIntensity": 1
         },
         "trueColor": true
       },
@@ -1395,7 +1222,7 @@
           "metalness": 0.3,
           "sheen": 0.2,
           "sheenRoughness": 0.4,
-          "envMapIntensity": 1.0
+          "envMapIntensity": 1
         },
         "trueColor": true
       },

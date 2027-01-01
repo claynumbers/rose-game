@@ -8,7 +8,7 @@ export function createPipeline(renderer, scene, camera) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; renderer.outputColorSpace = THREE.SRGBColorSpace;
   const build = () => {
     if (P.composer) { P.composer.dispose(); P.composer = null; }
-    const pr = P.preset; if (!pr.post) return;
+    const pr = P.preset; if (!pr.post) { resize(); return; }
     const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: 0 });
     composer.addPass(new RenderPass(scene, camera));
     let ssao = null;
@@ -32,10 +32,20 @@ export function createPipeline(renderer, scene, camera) {
   };
   const resize = () => {
     const pr = P.preset; const ratio = Math.min(devicePixelRatio || 1, pr.pr) * P.res;
-    renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight);
-    if (P.composer) P.composer.setSize(innerWidth, innerHeight);
+    const {clientWidth:w,clientHeight:h} = renderer.domElement.parentElement;
+    if (!w || !h) return;
+    camera.aspect = w/h;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(ratio); renderer.setSize(w,h,false);
+    if (P.composer) P.composer.setSize(w,h,false);
   };
-  addEventListener('resize', () => P.preset && resize());
+  let pending = 0;
+  function schedule() {
+    if (!pending) pending = requestAnimationFrame(() => { pending = 0; if (P.preset) resize(); });
+  }
+  addEventListener('resize', schedule);
+  window.visualViewport?.addEventListener('resize', schedule);
+  new ResizeObserver(schedule).observe(renderer.domElement.parentElement);
   P.setPreset = (pr, res) => {
     const rebuild = !P.preset || ['post', 'ao', 'bloom', 'smaa', 'dof'].some(k => P.preset[k] !== pr[k]);
     P.preset = pr; P.res = res;

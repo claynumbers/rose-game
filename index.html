@@ -9,6 +9,7 @@
 
 <div id="hud" class="hidden">
   <div id="hud-top"><b id="hud-name"></b> <span id="hud-gifts" title="Gifts">🎁 0</span> <span id="hud-shells" title="Shells on the beach">🐚 0/8</span> <span id="hud-fps"></span></div>
+  <div id="invitation"></div>
   <section id="passport" aria-label="Island Passport"><div class="passport-heading"><b id="passport-title"></b><span id="passport-stamps"></span></div><progress id="passport-progress" value="0" max="1"></progress><div id="passport-goals"></div></section>
   <div id="hud-help">WASD move · Shift run · drag mouse to look · wheel zoom · E interact · T emotes · Esc menu</div>
 </div>
@@ -19,7 +20,7 @@
 <div id="emotes" class="panel hidden"></div>
 <div id="pairbar" class="hidden"></div>
 <div id="pause" class="overlay hidden"><div class="panel center">
-  <h2>Paused</h2>
+  <h2>Paused</h2><p id="outing-info"></p>
   <button data-act="resume">Resume</button>
   <button data-act="change">Change character</button>
   <button data-act="jiggle">Jiggle: on</button>

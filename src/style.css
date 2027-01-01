@@ -70,3 +70,12 @@ body.touchui #joy-zone{width:46%;height:45%}body.touchui #joy{opacity:.45}body.t
 body.touchui .overlay .panel{max-height:90dvh;overflow-y:auto;max-width:calc(100% - 24px)}body.touchui #cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}body.touchui .card{width:auto}
 body.touchui #toast{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 206px);max-width:90vw;text-align:center}
 @media (orientation:landscape) and (max-height:520px){body.touchui #menu,body.touchui #emotes{left:auto;width:min(360px,55vw);right:0;max-height:94dvh;border-radius:16px 0 0 16px}body.touchui #passport{width:245px}body.touchui #prompt{bottom:16px}}
+
+#app,#touch{height:100%;height:100dvh;bottom:auto}
+#app canvas{position:absolute;width:100%!important;height:100%!important}
+#invitation{max-width:min(325px,90vw);background:#182137df;color:#ffdfab;border-radius:12px;padding:7px 11px;margin:5px 0;font-size:13px}
+#passport{display:none}
+#hud-top{display:inline-block;background:#10142699;padding:4px 9px;border-radius:10px}
+#menu .story{background:#49304a;border-color:#ffcf85;color:#ffe2a5}
+#menu .story-copy{padding:8px 0;font-size:14px}
+@media(max-height:500px){#invitation{max-width:45vw;font-size:12px}}

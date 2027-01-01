@@ -3,12 +3,12 @@ import { newSave, npcState, runAction, mulberry32, chanceOf, intimateUnlocked, i
 const cfg = JSON.parse(readFileSync(new URL('../public/data/interactions.json', import.meta.url)));
 const roster = JSON.parse(readFileSync(new URL('../public/characters/roster.json', import.meta.url)));
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
-const rng = mulberry32(7), save = newSave(), st = npcState(save, 'michelle', 5), per = roster.characters.find(c => c.id === 'michelle').npc.personality;
+const rng = mulberry32(7), save = newSave(), st = npcState(save, 'nia', 5), per = roster.characters.find(c => c.id === 'nia').npc.personality;
 let now = 0, crossedAt = -1, n = 0, wins = 0;
 while (!intimateUnlocked(st, cfg) && n < 400) {
   const acts = cfg.social.filter(a => !blockReason(a, st, save, now)); n++;
   if (!acts.length) { now += 10; tickNpc(st, 5, 10); if (save.gifts < 5) save.gifts++; continue; }
-  const a = acts[Math.floor(rng() * acts.length)], r = runAction(a, st, save, per, cfg, now, rng, 'Michelle');
+  const a = acts[Math.floor(rng() * acts.length)], r = runAction(a, st, save, per, cfg, now, rng, 'Nia');
   if (r.win) wins++; if (r.crossed) crossedAt = n; now += 3;
 }
 ok(intimateUnlocked(st, cfg), 'charm reaches the intimate threshold with normal play (' + n + ' actions, ' + wins + ' wins, ' + Math.round(now) + 's game time, charm ' + st.charm + ')');
