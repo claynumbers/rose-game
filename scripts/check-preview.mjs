@@ -11,7 +11,7 @@ for(const src of json('animation-library').sources.slice(0,2)){
  for(const clip of Object.values(src.clips))if(!model.animations.some(a=>a.name===clip))throw Error(clip);
 }
 
-import {AnimationMixer} from 'three';
+import {AnimationMixer,Vector3} from 'three';
 import {SpringSystem} from '../src/spring.js';
 import {FACING, captureRest, retargetClip} from '../src/retarget.js';
 const roster=JSON.parse(read('build-output/characters/roster.json'));
@@ -44,7 +44,27 @@ for(const c of roster.characters.filter(c=>['max','olivia','sam','kira'].include
    const clip=retargetClip(from,src.animations.find(a=>a.name===key),target,{name,armAbductDeg:6});
    if(!clip.tracks.length||clip.tracks.some(t=>!t.values.every(Number.isFinite)))throw Error(name);
    const mixer=new AnimationMixer(root);mixer.clipAction(clip).play();
-   for(let i=0;i<120;i++){springs.restore();mixer.update(1/120);root.updateMatrixWorld(true);springs.step(1/120);}
+   for(let i=0;i<120;i++){springs.restore();mixer.update(1/120);root.updateMatrixWorld(true);springs.step(1/120);
+    if(i%20===0){
+     root.updateMatrixWorld(true);
+     root.traverse(m=>{
+      if(!m.isSkinnedMesh)return;
+      const pos=m.geometry.attributes.position,ix=m.geometry.index.array;
+      const v=new Vector3(),points=new Float32Array(pos.count*3);
+      let low=Infinity,high=-Infinity,maxEdge=0;
+      for(let j=0;j<pos.count;j++){
+       m.getVertexPosition(j,v).applyMatrix4(m.matrixWorld).toArray(points,j*3);
+       low=Math.min(low,v.y);high=Math.max(high,v.y);
+      }
+      for(let j=0;j<ix.length;j++){
+       const a=ix[j]*3,b=ix[j%3===2?j-2:j+1]*3;
+       maxEdge=Math.max(maxEdge,Math.hypot(points[a]-points[b],points[a+1]-points[b+1],points[a+2]-points[b+2]));
+      }
+      console.log(c.id,name,i,low,high,maxEdge);
+      if(!(low>-.18 && high>1.15 && maxEdge<.24 && (name!=='idle'||Math.abs(low)<.1)))throw Error('Mesh bounds '+[c.id,name,low,high,maxEdge]);
+     });
+    }
+   }
    springs.restore();mixer.stopAllAction();
   }
  }
